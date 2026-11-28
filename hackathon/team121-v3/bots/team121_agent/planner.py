@@ -1,0 +1,289 @@
+"""Search for a profitable excursion between two points of owned territory.
+
+Each path is expressed in judge turns. The outward search has two steering
+waypoints. A distance field routes the return around defects and the proposed
+trail. A bit-parallel exterior flood scores the resulting irregular polygon.
+"""
+from collections import deque
+from time import perf_counter
+
+
+DIRECTIONS = 'URDL'
+OFFSETS = ((0, -1), (1, 0), (0, 1), (-1, 0))
+# Prefer middle-sized excursions first, so even a short budget compares shapes.
+LENGTHS = ((6, 8), (9, 11), (4, 5), (12, 13), (3, 3), (7, 12),
+           (11, 6), (14, 17), (2, 6), (5, 9), (16, 9), (8, 16),
+           (9, 4), (18, 19), (3, 12), (12, 3), (2, 2), (6, 19))
+
+
+class Planner:
+    def __init__(self, board, seat):
+        self.side = seat
+        self.n = n = board.size
+        self.cells = n * n
+        self.bits = bits = tuple(1 << k for k in range(self.cells))
+        self.full = (1 << self.cells) - 1
+        self.left = sum(bits[k] for k in range(0, self.cells, n))
+        self.right = self.left << (n - 1)
+        row = (1 << n) - 1
+        self.frame = self.left | self.right | row | (row << (self.cells - n))
+        self.stars = sum(bits[k] for k, tile in enumerate(board.tiles) if tile == '*')
+        self.capturable = sum(bits[k] for k, tile in enumerate(board.tiles)
+                              if tile != '#' and board.base[k] < 0)
+        self.base = tuple(sum(bits[k] for k, s in enumerate(board.base) if s == side)
+                          for side in range(2))
+        self.enemy_base = tuple(board.calib[1 - seat])
+        self.steps = []
+        self.near = []
+        for k in range(self.cells):
+            x, y = k % n, k // n
+            speed = board.move_steps(x, y)
+            actions = []
+            neighbors = []
+            for dx, dy in OFFSETS:
+                nx, ny = x + dx, y + dy
+                if not (0 <= nx < n and 0 <= ny < n) or board.tiles[ny*n + nx] == '#':
+                    actions.append(None)
+                    continue
+                first = ny*n + nx
+                neighbors.append(first)
+                tx, ty = x + speed*dx, y + speed*dy
+                if not (0 <= tx < n and 0 <= ty < n) or board.tiles[ty*n + tx] == '#':
+                    actions.append(None)
+                    continue
+                last = ty*n + tx
+                actions.append((first, last, bits[first] | bits[last]))
+            self.steps.append(tuple(actions))
+            self.near.append(tuple(neighbors))
+
+    def _flood_claim(self, own, path):
+        free = self.full ^ (own | path)
+        outside = self.frame & free
+        left_ok, right_ok, n = self.full ^ self.left, self.full ^ self.right, self.n
+        while True:
+            expanded = outside | (free & ((outside << n) | (outside >> n) |
+                         ((outside << 1) & left_ok) | ((outside >> 1) & right_ok)))
+            if expanded == outside:
+                return self.capturable & ~(outside | own)
+            outside = expanded
+
+    def _score(self, owner, side):
+        # Shift with row masking; a missing neighbor beyond the board is exposed.
+        work = owner & ~self.base[side]
+        edges = ((work & ~(owner << self.n)).bit_count() + (work & ~(owner >> self.n)).bit_count()
+                 + (work & ~((owner << 1) & ~self.left)).bit_count()
+                 + (work & ~((owner >> 1) & ~self.right)).bit_count())
+        return owner.bit_count() + 2 * (owner & self.stars).bit_count() - edges // 3
+
+    def _home_field(self, owner):
+        side = self.side
+        distance = [127] * self.cells
+        queue = deque()
+        for k, side_at in enumerate(owner):
+            if side_at == side:
+                distance[k] = 0
+                if any(owner[j] != side for j in self.near[k]):
+                    queue.append(k)
+        while queue:
+            k = queue.popleft()
+            nd = distance[k] + 1
+            for j in self.near[k]:
+                if distance[j] == 127:
+                    distance[j] = nd
+                    queue.append(j)
+        return distance
+
+    def _departures(self, game, here, heading, reach, deadline):
+        owner, side, n = game.owner, self.side, self.n
+        queue = deque([(here, heading, 0)])
+        parents = {here: None}
+        candidates = []
+        while queue:
+            k, facing, transit = queue.popleft()
+            if len(parents) % 32 == 0 and perf_counter() >= deadline:
+                break
+            for direction, step in enumerate(self.steps[k]):
+                if direction == (facing ^ 2) or step is None:
+                    continue
+                first, end, mask = step
+                if owner[first] == side and owner[end] == side:
+                    if end not in parents and transit < 26:
+                        parents[end] = (k, direction)
+                        queue.append((end, direction, transit + 1))
+                    continue
+                if owner[first] != side and owner[end] == side:
+                    # A one-cell boost crossing is a real, already closed strip.
+                    pass
+                ex, ey = end % n, end // n
+                dx, dy = OFFSETS[direction]
+                potential = 0
+                for forward, lateral in ((2,0), (5,0), (4,4), (4,-4), (8,3), (8,-3)):
+                    x = ex + forward*dx - lateral*dy
+                    y = ey + forward*dy + lateral*dx
+                    if 0 <= x < n and 0 <= y < n:
+                        idx = y*n + x
+                        if self.bits[idx] & self.capturable and owner[idx] != side:
+                            potential += 2 + 3 * (owner[idx] == 1-side) + (game.map.tiles[idx] == '*')
+                forward_distance = abs(ex - self.enemy_base[0]) + abs(ey - self.enemy_base[1])
+                merit = (potential - .58*transit + .16*min(reach[end], 30)
+                         - .11*forward_distance - 1.3*max(0, 7 - reach[end]))
+                candidates.append((merit, k, direction, transit))
+        candidates.sort(reverse=True)
+        # Preserve distinct departure fronts and orientations within the work cap.
+        selected = []
+        for merit, k, direction, transit in candidates:
+            x, y = k % n, k // n
+            if any(direction == d and abs(x - j%n) + abs(y - j//n) < 7
+                   for j, d, _ in selected):
+                continue
+            selected.append((k, direction, transit))
+            if len(selected) == 10:
+                break
+        starts = []
+        for k, direction, transit in selected:
+            route = []
+            j = k
+            while parents[j] is not None:
+                j, move = parents[j]
+                route.append(move)
+            starts.append((k, direction, tuple(reversed(route))))
+        return starts
+
+    def _outward(self, game, start, direction, length, own, reach, initial):
+        k, actions, ribbon, eta, closed = initial
+        if closed:
+            return initial
+        for _ in range(length):
+            step = self.steps[k][direction]
+            if step is None:
+                break
+            first, end, mask = step
+            if mask & ribbon:
+                break
+            exposed = mask & ~own
+            # The departure may cross owned cells before laying the first piece.
+            if ribbon and self.bits[first] & own or ((ribbon | exposed) and self.bits[end] & own):
+                actions += (direction,)
+                if not (self.bits[first] & own):
+                    ribbon |= self.bits[first]
+                    eta = min(eta, reach[first])
+                return end, actions, ribbon, eta, True
+            ribbon |= exposed
+            if exposed:
+                if exposed & self.bits[first]:
+                    eta = min(eta, reach[first])
+                if exposed & self.bits[end]:
+                    eta = min(eta, reach[end])
+            k = end
+            actions += (direction,)
+        return k, actions, ribbon, eta, False
+
+    def _return(self, initial, own, distance, reach, preferred, turn_limit):
+        k, actions, ribbon, eta, closed = initial
+        if closed:
+            return actions, ribbon, eta
+        if not actions or not ribbon:
+            return None
+        facing = actions[-1]
+        while len(actions) < turn_limit:
+            best = None
+            for d, step in enumerate(self.steps[k]):
+                if step is None or d == (facing ^ 2):
+                    continue
+                first, end, mask = step
+                if mask & ribbon:
+                    continue
+                closes = bool(mask & own)
+                # Equal-length returns on opposite sides of an obstacle form
+                # different polygons. Tie-breaking away from the outward arm
+                # keeps them geographically separate.
+                key = (0 if closes else distance[end]+1, d != preferred,
+                       d != facing, -min(20, reach[end]), d)
+                if best is None or key < best[0]:
+                    best = (key, d, first, end, mask, closes)
+            if best is None:
+                return None
+            _, facing, first, end, mask, closes = best
+            actions += (facing,)
+            if closes:
+                if not (self.bits[first] & own):
+                    ribbon |= self.bits[first]
+                    eta = min(eta, reach[first])
+                return actions, ribbon, eta
+            ribbon |= mask
+            eta = min(eta, reach[first], reach[end])
+            k = end
+        return None
+
+    def plan(self, game, reach, deadline, risk=1.0):
+        """Select one excursion. The caller rechecks its next move each turn."""
+        side = self.side
+        beam = game.beams[side]
+        here = beam.y*self.n + beam.x
+        if (not beam.alive or game.owner[here] != side or side in game.trail
+                or perf_counter() >= deadline):
+            return []
+        own = enemy = 0
+        for k, value in enumerate(game.owner):
+            if value == side:
+                own |= self.bits[k]
+            elif value == 1-side:
+                enemy |= self.bits[k]
+        gap = self._score(own, side) - self._score(enemy, 1-side)
+        remaining = game.max_turns - game.turn
+        heading = DIRECTIONS.index(beam.dir)
+        distance = self._home_field(game.owner)
+        starts = self._departures(game, here, heading, reach, deadline)
+        first_arms = {}
+        evaluated = {}
+        best_value, best_moves = -float('inf'), ()
+        # Evaluate complete routes from several launch points before trying the
+        # next template size. Wall hits shorten a steering leg automatically.
+        for a, b in LENGTHS:
+            for start, direction, transit in starts:
+                if perf_counter() >= deadline:
+                    return [DIRECTIONS[d] for d in best_moves]
+                key = (start, direction, a)
+                first = first_arms.get(key)
+                if first is None:
+                    first = self._outward(game, start, direction, a, own, reach,
+                                          (start, (), 0, 10000, False))
+                    first_arms[key] = first
+                if not first[1] or not first[2]:
+                    continue
+                for cross in ((direction+1)%4, (direction-1)%4):
+                    elbow = self._outward(game, start, cross, b, own, reach, first)
+                    if not elbow[4] and elbow[0] == first[0]:
+                        continue
+                    excursion = self._return(elbow, own, distance, reach, direction ^ 2,
+                                             min(57, remaining - len(transit)))
+                    if excursion is None:
+                        continue
+                    moves, path, earliest = excursion
+                    duration = len(transit) + len(moves)
+                    if duration > remaining:
+                        continue
+                    cache = evaluated.get(path)
+                    if cache is None:
+                        claim = self._flood_claim(own, path)
+                        swing = self._score(own | claim, side) - self._score(enemy & ~claim, 1-side) - gap
+                        cache = evaluated[path] = (swing, (claim & enemy).bit_count())
+                    swing, steal = cache
+                    if swing <= 0:
+                        continue
+                    # A remote departure is re-evaluated en route. ETA is a
+                    # worst-case bound; an already relocated opponent may choose
+                    # to close at home. Discount such routes continuously.
+                    margin = earliest - (len(moves) + .68*len(transit))
+                    deficit = max(0, 1 - margin)
+                    survival = 1 / (1 + (deficit / max(1.5, 7*risk))**1.65)
+                    if gap > 100 and remaining < 100:
+                        survival *= survival
+                    # Control of forward ground reduces the cost of future raids.
+                    tip = first[0]
+                    pressure = 1.18 - .007 * min(48, abs(tip%self.n-self.enemy_base[0])
+                                                      + abs(tip//self.n-self.enemy_base[1]))
+                    value = survival * pressure * (swing + .35*steal) / (2 + duration)**.91
+                    if value > best_value:
+                        best_value, best_moves = value, transit + moves
+        return [DIRECTIONS[d] for d in best_moves]
