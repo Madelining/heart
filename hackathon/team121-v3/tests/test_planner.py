@@ -53,6 +53,39 @@ class PlannerTests(unittest.TestCase):
                 if side in game.trail:  # closure can be the first boost substep
                     break
 
+    def test_departures_keep_heading_in_the_search_state(self):
+        game = Game(self.map)
+        planner = Planner(game.map, 0)
+        floor = [k for k, tile in enumerate(game.map.tiles)
+                 if tile != '#' and game.map.base[k] < 0]
+        here = game.idx(*game.map.calib[0])
+        a, b, c, d, k, first, last = [cell for cell in floor if cell != here][:7]
+
+        # Two owned routes reach k. The first arrives facing down, where an
+        # upward exit is forbidden; the second arrives facing right, where it
+        # is legal. A cell-only visited set incorrectly drops the second state.
+        game.owner = [-1 if tile == '#' else 0 for tile in game.map.tiles]
+        game.owner[first] = game.owner[last] = -1
+        empty = (None, None, None, None)
+        edges = [empty for _ in range(planner.cells)]
+
+        def connect(source, direction, one, two):
+            row = list(edges[source])
+            row[direction] = (one, two, planner.bits[one] | planner.bits[two])
+            edges[source] = tuple(row)
+
+        connect(here, 0, a, a)
+        connect(here, 1, c, c)
+        connect(a, 1, b, b)
+        connect(b, 2, k, k)
+        connect(c, 2, d, d)
+        connect(d, 1, k, k)
+        connect(k, 0, first, last)
+        planner.steps = edges
+
+        starts = planner._departures(game, here, 0, [40] * planner.cells, float('inf'))
+        self.assertIn((k, 0, (1, 2, 1)), starts)
+
     def test_return_stops_at_expired_deadline(self):
         game = Game(self.map)
         planner = Planner(game.map, 0)

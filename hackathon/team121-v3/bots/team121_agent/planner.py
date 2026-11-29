@@ -99,11 +99,15 @@ class Planner:
 
     def _departures(self, game, here, heading, reach, deadline):
         owner, side, n = game.owner, self.side, self.n
+        # Heading is part of the graph state: a cell reached from different
+        # directions has different legal exits because direct reversal is banned.
+        root = (here, heading)
         queue = deque([(here, heading, 0)])
-        parents = {here: None}
+        parents = {root: None}
         candidates = []
         while queue:
             k, facing, transit = queue.popleft()
+            state = (k, facing)
             if len(parents) % 32 == 0 and perf_counter() >= deadline:
                 break
             for direction, step in enumerate(self.steps[k]):
@@ -111,8 +115,9 @@ class Planner:
                     continue
                 first, end, mask = step
                 if owner[first] == side and owner[end] == side:
-                    if end not in parents and transit < 26:
-                        parents[end] = (k, direction)
+                    next_state = (end, direction)
+                    if next_state not in parents and transit < 26:
+                        parents[next_state] = (state, direction)
                         queue.append((end, direction, transit + 1))
                     continue
                 if owner[first] != side and owner[end] == side:
@@ -131,25 +136,26 @@ class Planner:
                 forward_distance = abs(ex - self.enemy_base[0]) + abs(ey - self.enemy_base[1])
                 merit = (potential - .58*transit + .16*min(reach[end], 30)
                          - .11*forward_distance - 1.3*max(0, 7 - reach[end]))
-                candidates.append((merit, k, direction, transit))
+                candidates.append((merit, k, direction, facing, transit))
         candidates.sort(reverse=True)
         # Preserve distinct departure fronts and orientations within the work cap.
         selected = []
-        for merit, k, direction, transit in candidates:
+        for merit, k, direction, facing, transit in candidates:
             x, y = k % n, k // n
             if any(direction == d and abs(x - j%n) + abs(y - j//n) < 7
                    for j, d, _ in selected):
                 continue
-            selected.append((k, direction, transit))
+            selected.append((k, direction, facing))
             if len(selected) == 10:
                 break
         starts = []
-        for k, direction, transit in selected:
+        for k, direction, facing in selected:
             route = []
-            j = k
-            while parents[j] is not None:
-                j, move = parents[j]
+            state = (k, facing)
+            while parents[state] is not None:
+                previous, move = parents[state]
                 route.append(move)
+                state = previous
             starts.append((k, direction, tuple(reversed(route))))
         return starts
 
