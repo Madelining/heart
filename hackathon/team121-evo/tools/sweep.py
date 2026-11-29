@@ -40,6 +40,10 @@ BOT_DIRS = {**arena.directories(KIT),
             'multi_lite': ROOT / 'bots/team121_agent',
             'adaptive': ROOT / 'bots/team121_agent',
             'adaptive_no_intercept': ROOT / 'bots/team121_agent',
+            'retain': ROOT / 'bots/team121_agent',
+            'raid': ROOT / 'bots/team121_agent',
+            'retain_replan': ROOT / 'bots/team121_agent',
+            'replan': ROOT / 'bots/team121_agent',
             # Frozen previous v3 candidate; never edit this baseline in evo.
             'codex_v3': ROOT.parent / 'team121-v3' / 'baselines' / 'codex-v3' / 'bots' / 'team121_agent',
             # Frozen independent optimized branch.
@@ -64,6 +68,9 @@ def profile_settings(label):
             '0.82' if label == 'multi_lite' else '0.62'),
         'TEAM121_MAX_DEPARTURES': '14' if label == 'wide_two_arm' else '10',
         'TEAM121_EXTENSION_FRONTS': '4',
+        'TEAM121_CONTROL': ('retain' if label in ('retain', 'retain_replan') else
+                            'raid' if label == 'raid' else 'off'),
+        'TEAM121_REPLAN': '1' if label in ('retain_replan', 'replan') else '0',
     }
 
 
@@ -170,7 +177,8 @@ def play(subject, opponent, seed, seat, folder):
         json.dump(history, log, separators=(',', ':'))
     (folder / 'source.json').write_text(json.dumps(info, indent=2), encoding='utf8')
     diagnostics = [{'modes': dict(modes[i]), 'fallback_exceptions': getattr(bot, 'faults', None),
-                    'internal_deadlines': getattr(bot, 'deadlines', None)}
+                    'internal_deadlines': getattr(bot, 'deadlines', None),
+                    'replans': getattr(bot, 'replans', None)}
                    for i, bot in enumerate(bots)]
     (folder / 'diagnostics.json').write_text(json.dumps(diagnostics, indent=2), encoding='utf8')
     partial = folder / 'result.tmp'

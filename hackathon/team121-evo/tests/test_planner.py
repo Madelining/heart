@@ -86,6 +86,27 @@ class PlannerTests(unittest.TestCase):
         starts = planner._departures(game, here, 0, [40] * planner.cells, float('inf'))
         self.assertIn((k, 0, (1, 2, 1)), starts)
 
+    def test_control_value_distinguishes_stolen_and_vulnerable_neutral(self):
+        game = Game(self.map)
+        planner = Planner(game.map, 0)
+        n = planner.n
+        planner.stars = 0
+        a = 1 << (2*n+2)
+        b = 1 << (2*n+3)
+        planner.control = "retain"
+        self.assertLess(planner._control_value(a, 0, a, a, 0.0), 0)
+        self.assertGreater(planner._control_value(b, b, a, a, 0.0), 0)
+        self.assertEqual(planner._control_value(a, 0, a, b, 0.0), 0)
+        planner.control = "raid"
+        self.assertGreater(planner._control_value(b, b, a, a, 1.0),
+                           planner._control_value(b, b, a, a, 0.0))
+
+    def test_dilate_does_not_wrap_rows(self):
+        planner = Planner(Game(self.map).map, 0)
+        n = planner.n
+        self.assertEqual(planner._dilate(1 << (n-1), 1),
+                         (1 << (n-1)) | (1 << (n-2)) | (1 << (2*n-1)))
+
     def test_return_stops_at_expired_deadline(self):
         game = Game(self.map)
         planner = Planner(game.map, 0)

@@ -25,6 +25,9 @@ class Planner:
     def __init__(self, board, seat):
         self.side = seat
         self.multi_arm = os.environ.get("TEAM121_MULTI_ARM", "1") != "0"
+        self.control = os.environ.get("TEAM121_CONTROL", "off")
+        if self.control not in ("off", "retain", "raid"):
+            self.control = "off"
         try:
             self.baseline_share = float(os.environ.get("TEAM121_BASELINE_SHARE", "0.62"))
         except ValueError:
@@ -116,6 +119,30 @@ class Planner:
                  + (work & ~((owner << 1) & ~self.left)).bit_count()
                  + (work & ~((owner >> 1) & ~self.right)).bit_count())
         return owner.bit_count() + 2 * (owner & self.stars).bit_count() - edges // 3
+
+    def _dilate(self, bits, radius):
+        """Four-neighbor geometric proximity, clipped at board edges."""
+        for _ in range(radius):
+            bits |= (((bits << 1) & ~self.left) | ((bits >> 1) & ~self.right)
+                     | (bits << self.n) | (bits >> self.n)) & self.full
+        return bits
+
+    def _control_value(self, claim, enemy, enemy_front, danger, progress):
+        """Rank strategic ownership separately from immediate referee score.
+
+        Neutral ground that is both near existing enemy territory and within
+        enemy reach is easier to contest. Taking enemy ground denies it points.
+        Do not mistake this heuristic for a guaranteed future capture.
+        """
+        vulnerable = claim & ~enemy & enemy_front & danger
+        stolen = claim & enemy
+        def weighted(bits):
+            return bits.bit_count() + 2 * (bits & self.stars).bit_count()
+        if self.control == "retain":
+            return 0.30 * weighted(stolen) - 0.55 * weighted(vulnerable) * (1 - 0.6 * progress)
+        if self.control == "raid":
+            return (0.25 + 0.65 * progress) * weighted(stolen) - 0.15 * weighted(vulnerable) * (1 - progress)
+        return 0.0
 
     def _home_field(self, owner):
         side = self.side
@@ -287,6 +314,17 @@ class Planner:
         starts = self._departures(game, here, heading, reach, deadline)
         first_arms = {}
         evaluated = {}
+        control_cache = {}
+        progress = game.turn / max(1, game.max_turns)
+        enemy_front = self._dilate(enemy, 4) if self.control != "off" else 0
+
+        def danger_at(duration):
+            # Quantize the horizon for a small bounded cache per decision.
+            horizon = min(45, ((duration + 7) // 8) * 8 + 8)
+            if horizon not in control_cache:
+                control_cache[horizon] = sum(
+                    self.bits[k] for k, t in enumerate(reach) if t <= horizon)
+            return control_cache[horizon]
         best_value, best_moves = -float('inf'), ()
 
         def first_arm(start, direction, length):
@@ -317,8 +355,8 @@ class Planner:
                 claim = self._flood_claim(own, path)
                 swing = (self._score(own | claim, side)
                          - self._score(enemy & ~claim, 1-side) - gap)
-                cache = evaluated[path] = (swing, (claim & enemy).bit_count())
-            swing, steal = cache
+                cache = evaluated[path] = (swing, (claim & enemy).bit_count(), claim)
+            swing, steal, claim = cache
             if swing <= 0:
                 return
             margin = earliest - (len(moves) + .68*len(transit))
@@ -329,7 +367,9 @@ class Planner:
             pressure = 1.18 - .007 * min(
                 48, abs(tip % self.n - self.enemy_base[0])
                 + abs(tip // self.n - self.enemy_base[1]))
-            value = survival * pressure * (swing + .35*steal) / (2 + duration)**.91
+            strategic = (self._control_value(claim, enemy, enemy_front, danger_at(duration), progress)
+                         if self.control != "off" else 0.0)
+            value = survival * pressure * max(0.0, swing + .35*steal + strategic) / (2 + duration)**.91
             if value > best_value:
                 best_value, best_moves = value, transit + moves
 

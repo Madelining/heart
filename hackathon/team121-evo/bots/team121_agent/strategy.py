@@ -20,6 +20,9 @@ class Strategy:
         self.attack = os.environ.get("TEAM121_ATTACK", "1") != "0"
         # Separate immediate guaranteed cuts from multi-turn pursuit interception.
         self.intercept = self.attack and os.environ.get("TEAM121_INTERCEPT", "1") != "0"
+        self.replan_on_change = os.environ.get("TEAM121_REPLAN", "0") == "1"
+        self.previous_enemy_score = None
+        self.replans = 0
         self.plan = []
         self.expected = None
         self.faults = 0
@@ -40,6 +43,7 @@ class Strategy:
                 self.plan.clear()
                 self.expected = None
                 self.previous_enemy = None
+                self.previous_enemy_score = None
                 return answer
             p = g.idx(me.x, me.y)
             heading = DIRECTIONS.index(me.dir)
@@ -118,6 +122,15 @@ class Strategy:
         self.previous_enemy = reach
         own_cells = None
         advantage = state.score[side] - state.score[other]
+        enemy_score = state.score[other]
+        # An opponent closure can invalidate a cached approach while still at
+        # home. Replan there only, never discard an open trail's escape route.
+        if (self.replan_on_change and home and not my_trail and self.plan
+                and self.previous_enemy_score is not None
+                and enemy_score >= self.previous_enemy_score + 8):
+            self.plan.clear()
+            self.replans += 1
+        self.previous_enemy_score = enemy_score
         risk = 1.05 + (0.5 - self.pursuit) * 0.4
         if remaining < 90:
             risk += 0.3 if advantage < -30 else -0.25 if advantage > 50 else 0.0

@@ -63,6 +63,13 @@ class OpponentRegistryTests(unittest.TestCase):
         self.assertTrue(adaptive_safe.planner.adaptive)
         self.assertFalse(adaptive_safe.intercept)
 
+        for label, control, replan in (
+                ('retain', 'retain', False), ('raid', 'raid', False),
+                ('retain_replan', 'retain', True), ('replan', 'off', True),
+                ('evo', 'off', False)):
+            bot = sweep.load_bot(label, init)
+            self.assertEqual(bot.planner.control, control)
+            self.assertEqual(bot.replan_on_change, replan)
         self.assertEqual(os.environ.get('TEAM121_ATTACK'), old_attack)
         self.assertEqual(os.environ.get('TEAM121_INTERCEPT'), old_intercept)
 
