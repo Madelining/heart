@@ -14,6 +14,10 @@ OFFSETS = ((0, -1), (1, 0), (0, 1), (-1, 0))
 LENGTHS = ((6, 8), (9, 11), (4, 5), (12, 13), (3, 3), (7, 12),
            (11, 6), (14, 17), (2, 6), (5, 9), (16, 9), (8, 16),
            (9, 4), (18, 19), (3, 12), (12, 3), (2, 2), (6, 19))
+# Optional parallel arms broaden the contour family while keeping every move a
+# referee turn (including both substeps of a boost).
+THIRD_LENGTHS = (4, 8, 12)
+FOURTH_LENGTHS = (4, 8)
 
 
 class Planner:
@@ -178,7 +182,7 @@ class Planner:
             actions += (direction,)
         return k, actions, ribbon, eta, False
 
-    def _return(self, initial, own, distance, reach, preferred, turn_limit):
+    def _return(self, initial, own, distance, reach, preferred, turn_limit, deadline=None):
         k, actions, ribbon, eta, closed = initial
         if closed:
             return actions, ribbon, eta
@@ -186,6 +190,8 @@ class Planner:
             return None
         facing = actions[-1]
         while len(actions) < turn_limit:
+            if deadline is not None and perf_counter() >= deadline:
+                return None
             best = None
             for d, step in enumerate(self.steps[k]):
                 if step is None or d == (facing ^ 2):
@@ -237,53 +243,108 @@ class Planner:
         first_arms = {}
         evaluated = {}
         best_value, best_moves = -float('inf'), ()
-        # Evaluate complete routes from several launch points before trying the
-        # next template size. Wall hits shorten a steering leg automatically.
+
+        def first_arm(start, direction, length):
+            key = (start, direction, length)
+            route = first_arms.get(key)
+            if route is None:
+                route = self._outward(
+                    game, start, direction, length, own, reach,
+                    (start, (), 0, 10000, False))
+                first_arms[key] = route
+            return route
+
+        def consider(initial, preferred, transit, tip, search_deadline):
+            nonlocal best_value, best_moves
+            if perf_counter() >= search_deadline:
+                return
+            excursion = self._return(
+                initial, own, distance, reach, preferred,
+                min(57, remaining - len(transit)), search_deadline)
+            if excursion is None:
+                return
+            moves, path, earliest = excursion
+            duration = len(transit) + len(moves)
+            if duration > remaining:
+                return
+            cache = evaluated.get(path)
+            if cache is None:
+                claim = self._flood_claim(own, path)
+                swing = (self._score(own | claim, side)
+                         - self._score(enemy & ~claim, 1-side) - gap)
+                cache = evaluated[path] = (swing, (claim & enemy).bit_count())
+            swing, steal = cache
+            if swing <= 0:
+                return
+            margin = earliest - (len(moves) + .68*len(transit))
+            deficit = max(0, 1 - margin)
+            survival = 1 / (1 + (deficit / max(1.5, 7*risk))**1.65)
+            if gap > 100 and remaining < 100:
+                survival *= survival
+            pressure = 1.18 - .007 * min(
+                48, abs(tip % self.n - self.enemy_base[0])
+                + abs(tip // self.n - self.enemy_base[1]))
+            value = survival * pressure * (swing + .35*steal) / (2 + duration)**.91
+            if value > best_value:
+                best_value, best_moves = value, transit + moves
+
+        # Preserve the proven two-arm search first. Extra arms use the remaining
+        # budget and the four highest-ranked launch fronts, so deeper enumeration
+        # cannot starve the baseline candidates.
+        search_started = perf_counter()
+        extension_start = search_started + (deadline - search_started) * .62
         for a, b in LENGTHS:
+            if perf_counter() >= extension_start:
+                break
             for start, direction, transit in starts:
-                if perf_counter() >= deadline:
-                    return [DIRECTIONS[d] for d in best_moves]
-                key = (start, direction, a)
-                first = first_arms.get(key)
-                if first is None:
-                    first = self._outward(game, start, direction, a, own, reach,
-                                          (start, (), 0, 10000, False))
-                    first_arms[key] = first
+                if perf_counter() >= extension_start:
+                    break
+                first = first_arm(start, direction, a)
                 if not first[1] or not first[2]:
                     continue
+                tip = first[0]
                 for cross in ((direction+1)%4, (direction-1)%4):
+                    if perf_counter() >= extension_start:
+                        break
                     elbow = self._outward(game, start, cross, b, own, reach, first)
                     if not elbow[4] and elbow[0] == first[0]:
                         continue
-                    excursion = self._return(elbow, own, distance, reach, direction ^ 2,
-                                             min(57, remaining - len(transit)))
-                    if excursion is None:
+                    consider(elbow, direction ^ 2, transit, tip, extension_start)
+
+        # Extend promising open contours with a parallel third arm and an
+        # optional fourth arm. All return searches share the original deadline.
+        for a, b in LENGTHS:
+            if perf_counter() >= deadline:
+                break
+            for start, direction, transit in starts[:4]:
+                if perf_counter() >= deadline:
+                    break
+                first = first_arm(start, direction, a)
+                if not first[1] or not first[2]:
+                    continue
+                tip = first[0]
+                for cross in ((direction+1)%4, (direction-1)%4):
+                    if perf_counter() >= deadline:
+                        break
+                    elbow = self._outward(game, start, cross, b, own, reach, first)
+                    if elbow[4] or elbow[0] == first[0]:
                         continue
-                    moves, path, earliest = excursion
-                    duration = len(transit) + len(moves)
-                    if duration > remaining:
-                        continue
-                    cache = evaluated.get(path)
-                    if cache is None:
-                        claim = self._flood_claim(own, path)
-                        swing = self._score(own | claim, side) - self._score(enemy & ~claim, 1-side) - gap
-                        cache = evaluated[path] = (swing, (claim & enemy).bit_count())
-                    swing, steal = cache
-                    if swing <= 0:
-                        continue
-                    # A remote departure is re-evaluated en route. ETA is a
-                    # worst-case bound; an already relocated opponent may choose
-                    # to close at home. Discount such routes continuously.
-                    margin = earliest - (len(moves) + .68*len(transit))
-                    deficit = max(0, 1 - margin)
-                    survival = 1 / (1 + (deficit / max(1.5, 7*risk))**1.65)
-                    if gap > 100 and remaining < 100:
-                        survival *= survival
-                    # Control of forward ground reduces the cost of future raids.
-                    tip = first[0]
-                    pressure = 1.18 - .007 * min(48, abs(tip%self.n-self.enemy_base[0])
-                                                      + abs(tip//self.n-self.enemy_base[1]))
-                    value = survival * pressure * (swing + .35*steal) / (2 + duration)**.91
-                    if value > best_value:
-                        best_value, best_moves = value, transit + moves
+                    for third_length in THIRD_LENGTHS:
+                        if perf_counter() >= deadline:
+                            break
+                        third = self._outward(
+                            game, start, direction ^ 2, third_length, own, reach, elbow)
+                        if len(third[1]) <= len(elbow[1]):
+                            continue
+                        consider(third, cross ^ 2, transit, tip, deadline)
+                        if third[4]:
+                            continue
+                        for fourth_length in FOURTH_LENGTHS:
+                            if perf_counter() >= deadline:
+                                break
+                            fourth = self._outward(
+                                game, start, cross ^ 2, fourth_length, own, reach, third)
+                            if len(fourth[1]) <= len(third[1]):
+                                continue
+                            consider(fourth, direction, transit, tip, deadline)
         return [DIRECTIONS[d] for d in best_moves]

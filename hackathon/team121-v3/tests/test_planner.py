@@ -53,6 +53,27 @@ class PlannerTests(unittest.TestCase):
                 if side in game.trail:  # closure can be the first boost substep
                     break
 
+    def test_return_stops_at_expired_deadline(self):
+        game = Game(self.map)
+        planner = Planner(game.map, 0)
+        own = sum(bit for bit, side in zip(planner.bits, game.owner) if side == 0)
+        here = game.idx(game.beams[0].x, game.beams[0].y)
+        reach = [100] * planner.cells
+        initial, preferred = None, 0
+        for direction, step in enumerate(planner.steps[here]):
+            if step is None:
+                continue
+            candidate = planner._outward(
+                game, here, direction, 3, own, reach,
+                (here, (), 0, 10000, False))
+            if candidate[1] and candidate[2] and not candidate[4]:
+                initial, preferred = candidate, direction ^ 2
+                break
+        self.assertIsNotNone(initial)
+        self.assertIsNone(planner._return(
+            initial, own, planner._home_field(game.owner), reach,
+            preferred, 57, deadline=0))
+
     def test_expired_deadline_and_one_remaining_turn(self):
         game = Game(self.map)
         planner = Planner(game.map, 0)

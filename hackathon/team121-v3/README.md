@@ -1,6 +1,6 @@
 # 曝光领地 · team121 v3
 
-本版从零实现围地规划与战术控制。策略为每条候选路线选择出发点、两个外扩路段和沿可通行格绕障的归途，再用棋盘外沿泛洪、露边及敌我领地变化计算闭合后的净分差。对手最早可触及我方轮廓的回合、我方归途长度、当前领先分数和剩余时间共同决定是否继续。官方裁判处理每个子步，策略对近身交锋和可能在加速第二步完成的切线调用原引擎推演。
+本版从零实现围地规划与战术控制。策略为每条候选路线选择出发点，先搜索两个基础外扩路段，再按需要扩展第三、第四段，最后规划沿可通行格绕障的归途；随后用棋盘外沿泛洪、露边及敌我领地变化计算闭合后的净分差。对手最早可触及我方轮廓的回合、我方归途长度、当前领先分数和剩余时间共同决定是否继续。官方裁判处理每个子步，策略对近身交锋和可能在加速第二步完成的切线调用原引擎推演。
 
 ## 本地验证
 
@@ -25,6 +25,12 @@ python hackathon/team121-v3/tools/evidence.py --replay
 
 前三条重新运行 Bot。训练种子为 31–34，独立种子为 801–812。可用 `--jobs 4` 并行跑多局。CPU 负载会影响对手的限时搜索和双方实测耗时。最后一条使用归档中的指令与裁判用时重算，逐回合核对事件和最终比分，再生成汇总表。
 
+复验本轮多段搜索时，请使用全新的输出目录，不覆盖已归档的 `results/final`：
+
+```sh
+python hackathon/team121-v3/tools/sweep.py --pairs v3/bot001 v3/bot002 v3/bot003 v3/v2 v3/opt --split holdout --out runs/v3-multileg
+```
+
 ## 提交与 SDK
 
 将 [team121_agent](bots/team121_agent) 整个目录作为 Python Bot 提交根目录，保留 `bot.json`、`requirements.txt`、`README.md` 及全部 Python 文件。入口为 `Strategy(init).act(state)`。每局独立保存搜索状态，每回合只返回 `U/D/L/R` 之一。策略不会向标准输出写日志。正式比赛的命令行、HTTP 封装及进程生命周期由比赛 SDK 提供。
@@ -43,6 +49,7 @@ python hackathon/team121-v3/tools/http_match.py --mode native --kit /path/to/off
 | 近身交锋推演距离 | 曼哈顿距离 ≤5 | `strategy.py` |
 | 主动截击 | 默认开启 | 训练时使用 `no_attack` 对照；直接调用可设 `TEAM121_ATTACK=0` |
 | 候选出发点上限 | 10 | `planner.py` 中的 `_departures` |
+| 候选外扩段 | 2–4 段 | `planner.py` 中的多段路线搜索 |
 | 围地行程上限 | 外扩加归家 57 回合，同时受剩余回合限制 | `planner.py` |
 
 最终交付版成绩在 `results/final`，最终训练与消融在 `results/final-train`，同图旧版本控制组在 `results/control`。早期版本的代码快照在 `baselines/pre-fix`。外层的 `hackathon/team121-opt` 保存既有优化版和旧 v2。每场进程内对局附有结果和压缩指令记录，最终实验还记录源码哈希、未截断的实测用时和异常兜底次数。
