@@ -33,6 +33,7 @@ from engine.rules import PARAMS, apply_turn, valid_command
 
 BOT_DIRS = {**arena.directories(KIT),
             'v3': ROOT / 'bots/team121_agent',
+            'codex_v3': ROOT / 'baselines/codex-v3/bots/team121_agent',
             'no_attack': ROOT / 'bots/team121_agent',
             # Explicit name for the separately maintained opt branch. The
             # checked-in snapshot is kept byte-identical to that branch's bot.

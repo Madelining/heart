@@ -1,0 +1,70 @@
+name: team121 dual-opponent evolution gate
+
+on:
+  push:
+    branches:
+      - hackathon/2026-exposure-territory-team121-evo
+    paths:
+      - 'hackathon/team121-v3/**'
+      - 'hackathon/team121-opt/**'
+      - 'player-kit/**'
+      - '.github/workflows/team121-dual-opponent-evolution.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: team121-dual-evolution-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  dual-opponent-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests
+        run: python -m unittest discover -s hackathon/team121-v3/tests -v
+      - name: Candidate versus frozen Codex v3
+        run: >-
+          python hackathon/team121-v3/tools/sweep.py
+          --pairs v3/codex_v3
+          --seeds 9201 9202 9203 9204 9205 9206 9207 9208 9209 9210 9211 9212
+          --jobs 1 --out runs/dual-codex-v3
+      - name: Candidate versus team121-opt
+        run: >-
+          python hackathon/team121-v3/tools/sweep.py
+          --pairs v3/team121_opt
+          --seeds 9201 9202 9203 9204 9205 9206 9207 9208 9209 9210 9211 9212
+          --jobs 1 --out runs/dual-team121-opt
+      - name: Enforce dual-opponent advancement gate
+        run: |
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          failed = False
+          for name, path in [('Codex v3', Path('runs/dual-codex-v3/summary.csv')), ('team121-opt', Path('runs/dual-team121-opt/summary.csv'))]:
+              with path.open(newline='', encoding='utf-8') as f:
+                  row = next(csv.DictReader(f))
+              margin = float(row['score_diff'])
+              errors = sum(int(row.get('our_' + k, 0) or 0) for k in ('errors', 'timeouts', 'crash'))
+              print(f"{name}: W/D/L={row['wins']}/{row['draws']}/{row['losses']}; win_rate={float(row['win_rate']):.1%}; our={float(row['our_score']):.2f}; opponent={float(row['their_score']):.2f}; margin={margin:+.2f}; errors={errors}")
+              if errors or margin <= 0:
+                  failed = True
+          if failed:
+              raise SystemExit('Candidate failed dual-opponent gate; do not promote it.')
+          PY
+      - name: Upload full match evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: team121-dual-opponent-evidence
+          path: runs/
+          if-no-files-found: warn
+          retention-days: 30
