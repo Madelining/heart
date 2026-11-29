@@ -19,6 +19,7 @@ class OpponentRegistryTests(unittest.TestCase):
         old_attack = os.environ.get('TEAM121_ATTACK')
         old_intercept = os.environ.get('TEAM121_INTERCEPT')
         old_symmetry = os.environ.get('TEAM121_SYMMETRY')
+        old_profile_env = {key: os.environ.get(key) for key in sweep.profile_settings('evo')}
 
         no_intercept = sweep.load_bot('no_intercept', init)
         self.assertTrue(no_intercept.attack)
@@ -67,6 +68,19 @@ class OpponentRegistryTests(unittest.TestCase):
         self.assertTrue(sweep.profile_settings('evo')['TEAM121_SYMMETRY'] == '1')
         self.assertEqual(sweep.profile_settings('legacy_order')['TEAM121_SYMMETRY'], '0')
         self.assertEqual(sweep.profile_settings('symmetry_raid')['TEAM121_CONTROL'], 'raid')
+        deep = sweep.load_bot('deep_search', init)
+        self.assertAlmostEqual(deep.turn_budget_s, .130)
+        self.assertEqual(deep.planner.max_departures, 14)
+        self.assertEqual(deep.planner.extension_fronts, 6)
+        self.assertAlmostEqual(deep.planner.baseline_share, .70)
+        aggressive = sweep.load_bot('aggressive_intercept', init)
+        self.assertEqual(aggressive.intercept_radius, 26)
+        self.assertAlmostEqual(aggressive.intercept_factor, 3.0)
+        self.assertAlmostEqual(aggressive.intercept_stake_factor, 1.5)
+        self.assertEqual(aggressive.return_margin, 2)
+        combined = sweep.load_bot('deep_aggressive', init)
+        self.assertAlmostEqual(combined.turn_budget_s, .130)
+        self.assertEqual(combined.intercept_route_limit, 18)
         for label, control, replan in (
                 ('retain', 'retain', False), ('raid', 'raid', False),
                 ('retain_replan', 'retain', True), ('replan', 'off', True),
@@ -77,12 +91,15 @@ class OpponentRegistryTests(unittest.TestCase):
         self.assertEqual(os.environ.get('TEAM121_ATTACK'), old_attack)
         self.assertEqual(os.environ.get('TEAM121_INTERCEPT'), old_intercept)
         self.assertEqual(os.environ.get('TEAM121_SYMMETRY'), old_symmetry)
+        for key, value in old_profile_env.items():
+            self.assertEqual(os.environ.get(key), value, key)
 
     def test_both_frozen_opponents_are_registered(self):
         self.assertIn('codex_v3', sweep.BOT_DIRS)
         self.assertIn('team121_opt', sweep.BOT_DIRS)
         for label in ('two_arm', 'wide_two_arm', 'multi_lite', 'legacy_order',
-                      'symmetry_raid', 'symmetry_two_arm', 'symmetry_wide'):
+                      'symmetry_raid', 'symmetry_two_arm', 'symmetry_wide',
+                      'aggressive_intercept', 'deep_search', 'deep_aggressive'):
             self.assertIn(label, sweep.BOT_DIRS)
         self.assertTrue((sweep.BOT_DIRS['codex_v3'] / 'strategy.py').is_file())
         self.assertTrue((sweep.BOT_DIRS['team121_opt'] / 'strategy.py').is_file())

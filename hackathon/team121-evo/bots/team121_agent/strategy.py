@@ -22,6 +22,13 @@ class Strategy:
         # Separate immediate guaranteed cuts from multi-turn pursuit interception.
         self.intercept = self.attack and os.environ.get("TEAM121_INTERCEPT", "1") != "0"
         self.replan_on_change = os.environ.get("TEAM121_REPLAN", "0") == "1"
+        self.turn_budget_s = self._env_number("TEAM121_BUDGET_MS", 85.0, 40.0, 140.0) / 1000.0
+        self.return_margin = int(self._env_number("TEAM121_RETURN_MARGIN", 1, 0, 8))
+        self.intercept_radius = self._env_number("TEAM121_INTERCEPT_RADIUS", 18, 1, 40)
+        self.intercept_factor = self._env_number("TEAM121_INTERCEPT_FACTOR", 2.0, 1.0, 5.0)
+        self.intercept_stake_factor = self._env_number("TEAM121_INTERCEPT_STAKE", 3.0, 0.5, 5.0)
+        self.intercept_route_limit = int(self._env_number("TEAM121_INTERCEPT_ROUTE", 12, 2, 24))
+        self.intercept_budget_s = self._env_number("TEAM121_INTERCEPT_BUDGET_MS", 5, 2, 15) / 1000.0
         self.previous_enemy_score = None
         self.replans = 0
         self.plan = []
@@ -32,9 +39,17 @@ class Strategy:
         self.previous_enemy = None
         self.pursuit = 0.4
 
+    @staticmethod
+    def _env_number(name, default, minimum, maximum):
+        try:
+            value = float(os.environ.get(name, default))
+        except (TypeError, ValueError):
+            value = float(default)
+        return min(maximum, max(minimum, value))
+
     def act(self, state):
         start = perf_counter()
-        deadline = start + 0.085
+        deadline = start + self.turn_budget_s
         answer = "U" if self.side == 0 else "D"
         try:
             g = state.game
@@ -174,7 +189,7 @@ class Strategy:
         if self.plan and self.plan[0] not in allowed:
             self.plan.clear()
         # A threatened open trace has to survive until the closing substep.
-        if my_trail and (not self.plan or threat <= len(self.plan) + 1 or remaining < len(self.plan)):
+        if my_trail and (not self.plan or threat <= len(self.plan) + self.return_margin or remaining < len(self.plan)):
             own_cells = {k for k, seat in enumerate(g.owner) if seat == side}
             back = self.graph.route(g, side, p, direction, own_cells, allowed,
                                     min(45, remaining), min(deadline, perf_counter() + .009))
@@ -213,21 +228,21 @@ class Strategy:
         side = self.side
         n = self.board.size
         near = min(abs(k % n - p % n) + abs(k // n - p // n) for k in trace)
-        if near > 18:
+        if near > self.intercept_radius:
             return None
         back_time = min((reach[k] for k, owner in enumerate(g.owner) if owner == 1 - side), default=0)
-        if back_time == 0 or near > 2 * back_time:
+        if back_time == 0 or near > self.intercept_factor * back_time:
             return None
-        end = min(deadline - .010, perf_counter() + .005)
+        end = min(deadline - .010, perf_counter() + self.intercept_budget_s)
         moves = self.graph.route(g, side, p, direction, trace, allowed,
-                                 min(back_time, remaining, 12), end)
+                                 min(back_time, remaining, self.intercept_route_limit), end)
         if not moves:
             return None
         # Trail size and enemy path spread proxy the value denied by a cut.
         xs = [k % n for k in trace]
         ys = [k // n for k in trace]
         stake = len(trace) + (max(xs) - min(xs)) * (max(ys) - min(ys)) / 2
-        if len(moves) > 2 and stake < 3 * len(moves):
+        if len(moves) > 2 and stake < self.intercept_stake_factor * len(moves):
             return None
         for d in moves:
             path = self.graph.edges[p][d]

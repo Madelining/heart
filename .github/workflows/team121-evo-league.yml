@@ -1,4 +1,4 @@
-name: team121 evo dual-opponent league
+name: team121 evo search-depth and interception league
 
 on:
   push:
@@ -36,24 +36,24 @@ jobs:
       - name: Unit tests and strategy regression tests
         run: python -m unittest discover -s hackathon/team121-evo/tests -v
 
-      - name: Paired rotation-symmetry league against both frozen strong opponents
+      - name: Search-depth and interception ablation against both frozen strong opponents
         run: >-
           python hackathon/team121-evo/tools/sweep.py
           --pairs
           evo/team121_opt
           evo/codex_v3
-          legacy_order/team121_opt
-          legacy_order/codex_v3
-          symmetry_raid/team121_opt
-          symmetry_raid/codex_v3
-          symmetry_two_arm/team121_opt
-          symmetry_two_arm/codex_v3
           symmetry_wide/team121_opt
           symmetry_wide/codex_v3
+          aggressive_intercept/team121_opt
+          aggressive_intercept/codex_v3
+          deep_search/team121_opt
+          deep_search/codex_v3
+          deep_aggressive/team121_opt
+          deep_aggressive/codex_v3
           --seeds
-          9601 9602 9603 9604 9605 9606 9607 9608
+          9701 9702 9703 9704 9705 9706 9707 9708
           --jobs 1
-          --out runs/evo-dual-opponent
+          --out runs/evo-search-tactics-9701
 
       - name: Print per-opponent and per-seed paired comparison
         run: |
