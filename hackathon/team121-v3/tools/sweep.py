@@ -31,8 +31,12 @@ from engine.maps import generate
 from engine.protocol import turn_message
 from engine.rules import PARAMS, apply_turn, valid_command
 
-BOT_DIRS = {**arena.directories(KIT), 'v3': ROOT / 'bots/team121_agent',
-            'no_attack': ROOT / 'bots/team121_agent'}
+BOT_DIRS = {**arena.directories(KIT),
+            'v3': ROOT / 'bots/team121_agent',
+            'no_attack': ROOT / 'bots/team121_agent',
+            # Explicit name for the separately maintained opt branch. The
+            # checked-in snapshot is kept byte-identical to that branch's bot.
+            'team121_opt': OPT / 'bots/team121_agent'}
 SEEDS = {'train': range(31, 35), 'holdout': range(801, 813)}
 
 

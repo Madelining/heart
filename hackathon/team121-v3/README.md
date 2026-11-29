@@ -19,11 +19,25 @@ python hackathon/team121-v3/tools/http_match.py --mode compat --opponent bot002 
 ```sh
 python hackathon/team121-v3/tools/sweep.py --pairs v3/bot002 no_attack/bot002 v3/bot003 no_attack/bot003 v3/opt no_attack/opt v3/v2 --split train --out runs/training
 python hackathon/team121-v3/tools/sweep.py --pairs v2/bot002 opt/bot002 --split holdout --out runs/control
-python hackathon/team121-v3/tools/sweep.py --pairs v3/bot001 v3/bot002 v3/bot003 v3/v2 v3/opt --split holdout --also runs/control --out runs/final
+python hackathon/team121-v3/tools/sweep.py --pairs v3/bot001 v3/bot002 v3/bot003 v3/v2 v3/team121_opt --split holdout --also runs/control --out runs/final
 python hackathon/team121-v3/tools/evidence.py --replay
 ```
 
 前三条重新运行 Bot。训练种子为 31–34，独立种子为 801–812。可用 `--jobs 4` 并行跑多局。CPU 负载会影响对手的限时搜索和双方实测耗时。最后一条使用归档中的指令与裁判用时重算，逐回合核对事件和最终比分，再生成汇总表。
+
+其中 `team121_opt` 是独立对手标签，对应分支 `hackathon/2026-exposure-territory-team121-opt`。当前分支快照位于 `hackathon/team121-opt/bots/team121_agent`；截至 opt 分支提交 `358f5cac94e33e3fd29724a54b1fe42726f46bcf`，六个核心 Python 文件均与该分支逐字节一致。历史兼容标签 `opt` 仍保留。
+
+先单独挑战 opt 分支：
+
+```sh
+python hackathon/team121-v3/tools/sweep.py --pairs v3/team121_opt --split holdout --out runs/v3-vs-team121-opt
+```
+
+再与其他对手一起跑完整留出集：
+
+```sh
+python hackathon/team121-v3/tools/sweep.py --pairs v3/bot001 v3/bot002 v3/bot003 v3/v2 v3/team121_opt --split holdout --out runs/v3-league-with-opt
+```
 
 复验本轮多段搜索时，请使用全新的输出目录，不覆盖已归档的 `results/final`：
 
