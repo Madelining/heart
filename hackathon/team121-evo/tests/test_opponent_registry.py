@@ -26,7 +26,9 @@ class OpponentRegistryTests(unittest.TestCase):
         # when the candidate in the same match uses the no-intercept ablation.
         codex_v3 = sweep.load_bot('codex_v3', init)
         self.assertTrue(codex_v3.attack)
-        self.assertTrue(codex_v3.intercept)
+        # The frozen v3 predates the separate intercept switch; it must keep
+        # its original attack-enabled behavior, without inheriting candidate flags.
+        self.assertFalse(hasattr(codex_v3, 'intercept'))
 
         no_attack = sweep.load_bot('no_attack', init)
         self.assertFalse(no_attack.attack)
