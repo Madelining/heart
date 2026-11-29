@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: team121-dual-evolution-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   dual-opponent-gate:

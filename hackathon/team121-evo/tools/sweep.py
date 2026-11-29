@@ -36,7 +36,7 @@ BOT_DIRS = {**arena.directories(KIT),
             'no_intercept': ROOT / 'bots/team121_agent',
             'no_attack': ROOT / 'bots/team121_agent',
             # Frozen previous v3 candidate; never edit this baseline in evo.
-            'codex_v3': ROOT.parent / 'team121-v3' / 'bots/team121_agent',
+            'codex_v3': ROOT.parent / 'team121-v3' / 'baselines' / 'codex-v3' / 'bots' / 'team121_agent',
             # Frozen independent optimized branch.
             'team121_opt': OPT / 'bots/team121_agent'}
 SEEDS = {'train': range(31, 35), 'holdout': range(801, 813)}

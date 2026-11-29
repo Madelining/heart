@@ -4,7 +4,7 @@
 
 | 标签 | 源码目录 | 冻结来源 |
 |---|---|---|
-| codex_v3 | `hackathon/team121-v3/bots/team121_agent` | 策略源码 commit `625fd5e71f0007a1002bf75dd5c0be66171372b1` |
+| codex_v3 | `hackathon/team121-v3/baselines/codex-v3/bots/team121_agent` | Codex 原始 v3 commit `d82861b6012943588eb929e52821dae5aa45e39c` |
 | team121_opt | `hackathon/team121-opt/bots/team121_agent` | 优化分支 commit `358f5cac94e33e3fd29724a54b1fe42726f46bcf` |
 
 ## 迭代规则

@@ -2,7 +2,7 @@
 
 本分支是独立演进候选，不覆盖任何历史版本。每轮迭代都同时对抗两个固定强敌：
 
-1. `codex_v3`：冻结的上一版 v3 源码，来自 `hackathon/team121-v3/bots/team121_agent`；其策略源码最后一次变更位于 commit `625fd5e71f0007a1002bf75dd5c0be66171372b1`。
+1. `codex_v3`：冻结的上一版 v3 源码，来自 `hackathon/team121-v3/baselines/codex-v3/bots/team121_agent`；逐文件冻结自 Codex 提交 `d82861b6012943588eb929e52821dae5aa45e39c`。
 2. `team121_opt`：冻结的优化分支源码，来自 `hackathon/team121-opt/bots/team121_agent`；基线分支提交 `358f5cac94e33e3fd29724a54b1fe42726f46bcf`。
 
 演进候选只在 `hackathon/team121-evo/bots/team121_agent` 中修改。基线源码与原始比赛证据保留不动。所有对战使用同一官方 Game、相同地图种子、双方交换席位，并保存源代码哈希、逐局结果、逐回合动作和决策耗时。

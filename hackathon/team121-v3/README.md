@@ -29,7 +29,7 @@ python hackathon/team121-v3/tools/evidence.py --replay
 
 ## 双强敌联合进化基准
 
-codex_v3 是此前 Codex 提交的 v3 冻结快照，保存在 baselines/codex-v3，后续不会随候选代码变化。当前 v3 是唯一可演进候选。每次候选改动都必须在同一批地图、相同座次下分别挑战 codex_v3 与 team121_opt，不能只对一个对手调参。
+codex_v3 是此前 Codex 于 commit `d82861b6012943588eb929e52821dae5aa45e39c` 提交的 v3 冻结快照，保存在 `baselines/codex-v3`。该快照保留原始两段围地规划器，后续不会随候选代码变化；当前 v3 的三/四段扩展和朝向状态修复只属于演进候选。当前 v3 是唯一可演进候选。每次候选改动都必须在同一批地图、相同座次下分别挑战 codex_v3 与 team121_opt，不能只对一个对手调参。
 
 ```sh
 python hackathon/team121-v3/tools/sweep.py --pairs v3/codex_v3 v3/team121_opt --seeds 9201 9202 9203 9204 9205 9206 9207 9208 9209 9210 9211 9212 --jobs 1 --out runs/dual-baseline
@@ -37,7 +37,7 @@ python hackathon/team121-v3/tools/sweep.py --pairs v3/codex_v3 v3/team121_opt --
 
 每个对手 12 张地图、双方交换座次，共 24 局；两组共 48 局。保留每局结果、轨迹、决策耗时、异常计数和参赛源码 SHA-256。验收同时看平均净胜分、我方得分、对手得分、胜率、最差地图分差与座次稳定性。候选必须对两个对手都改善，且不能引入非法指令、超时、崩溃或决策预算回退。候选若只提升其中一个对手，不得晋级。
 
-codex_v3 冻结快照来自此前 v3 正式留出集对应的策略文件；team121_opt 继续使用 opt 独立分支快照。新的训练/验证种子与历史 801–812、9001–9012 分开，防止把已见地图当作泛化证据。
+codex_v3 冻结快照逐文件取自 Codex 提交 `d82861b6012943588eb929e52821dae5aa45e39c`；team121_opt 继续使用 opt 独立分支快照。新的训练/验证种子与历史 801–812、9001–9012 分开，防止把已见地图当作泛化证据。
 
 ## 对 opt 的碾压优势验证
 

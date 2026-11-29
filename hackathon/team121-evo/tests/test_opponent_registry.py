@@ -1,3 +1,4 @@
+import hashlib
 import os
 import sys
 import unittest
@@ -46,7 +47,10 @@ class OpponentRegistryTests(unittest.TestCase):
     def test_frozen_codex_v3_is_not_the_evolving_candidate(self):
         self.assertNotEqual(sweep.BOT_DIRS['codex_v3'], sweep.BOT_DIRS['evo'])
         self.assertEqual(sweep.BOT_DIRS['codex_v3'],
-                         ROOT.parent / 'team121-v3' / 'bots' / 'team121_agent')
+                         ROOT.parent / 'team121-v3' / 'baselines' / 'codex-v3' / 'bots' / 'team121_agent')
+        baseline_hash = hashlib.sha256((sweep.BOT_DIRS['codex_v3'] / 'planner.py').read_bytes()).hexdigest()
+        candidate_hash = hashlib.sha256((sweep.BOT_DIRS['evo'] / 'planner.py').read_bytes()).hexdigest()
+        self.assertNotEqual(baseline_hash, candidate_hash)
 
     def test_profiles_share_only_the_evolving_source(self):
         self.assertEqual(sweep.BOT_DIRS['no_intercept'], sweep.BOT_DIRS['evo'])
