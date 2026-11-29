@@ -36,24 +36,22 @@ jobs:
       - name: Unit tests and strategy regression tests
         run: python -m unittest discover -s hackathon/team121-evo/tests -v
 
-      - name: Paired search-budget league against both frozen strong opponents
+      - name: Paired map-adaptive league against both frozen strong opponents
         run: >-
           python hackathon/team121-evo/tools/sweep.py
           --pairs
           evo/team121_opt
           evo/codex_v3
-          no_intercept/team121_opt
-          no_intercept/codex_v3
+          adaptive/team121_opt
+          adaptive/codex_v3
+          adaptive_no_intercept/team121_opt
+          adaptive_no_intercept/codex_v3
           two_arm/team121_opt
           two_arm/codex_v3
-          wide_two_arm/team121_opt
-          wide_two_arm/codex_v3
-          multi_lite/team121_opt
-          multi_lite/codex_v3
           codex_v3/team121_opt
           --seeds
-          9301 9302 9303 9304
-          9305 9306 9307 9308
+          9401 9402 9403 9404
+          9405 9406 9407 9408
           --jobs 1
           --out runs/evo-dual-opponent
 

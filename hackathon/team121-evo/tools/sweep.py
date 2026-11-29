@@ -38,6 +38,8 @@ BOT_DIRS = {**arena.directories(KIT),
             'two_arm': ROOT / 'bots/team121_agent',
             'wide_two_arm': ROOT / 'bots/team121_agent',
             'multi_lite': ROOT / 'bots/team121_agent',
+            'adaptive': ROOT / 'bots/team121_agent',
+            'adaptive_no_intercept': ROOT / 'bots/team121_agent',
             # Frozen previous v3 candidate; never edit this baseline in evo.
             'codex_v3': ROOT.parent / 'team121-v3' / 'baselines' / 'codex-v3' / 'bots' / 'team121_agent',
             # Frozen independent optimized branch.
@@ -53,8 +55,9 @@ def hashes(directory):
 def profile_settings(label):
     return {
         'TEAM121_ATTACK': '0' if label == 'no_attack' else '1',
-        'TEAM121_INTERCEPT': '0' if label in ('no_attack', 'no_intercept') else '1',
+        'TEAM121_INTERCEPT': '0' if label in ('no_attack', 'no_intercept', 'adaptive_no_intercept') else '1',
         'TEAM121_MULTI_ARM': '0' if label in ('two_arm', 'wide_two_arm') else '1',
+        'TEAM121_ADAPTIVE': '1' if label in ('adaptive', 'adaptive_no_intercept') else '0',
         'TEAM121_BASELINE_SHARE': (
             '1.0' if label == 'two_arm' else
             '1.0' if label == 'wide_two_arm' else

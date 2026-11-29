@@ -38,6 +38,29 @@ class Planner:
             self.extension_fronts = max(1, min(10, int(os.environ.get("TEAM121_EXTENSION_FRONTS", "4"))))
         except ValueError:
             self.extension_fronts = 4
+        self.adaptive = os.environ.get("TEAM121_ADAPTIVE", "0") == "1"
+        tiles = board.tiles
+        defects = tiles.count('#')
+        self.stars = tiles.count('*')
+        square_blocks = sum(
+            tiles[y * board.size + x] == '#'
+            and tiles[y * board.size + x + 1] == '#'
+            and tiles[(y + 1) * board.size + x] == '#'
+            and tiles[(y + 1) * board.size + x + 1] == '#'
+            for y in range(board.size - 1)
+            for x in range(board.size - 1)
+        )
+        self.blockiness = square_blocks / max(1, defects)
+        self.adaptive_trigger = (
+            self.adaptive
+            and self.blockiness >= 0.15
+            and (defects >= 120 or self.stars >= 32)
+        )
+        # Dense square-block maps favor the original two-arm search; keep the
+        # multi-arm planner on line/open maps where it has shown better upside.
+        if self.adaptive_trigger:
+            self.multi_arm = False
+            self.baseline_share = 1.0
         self.n = n = board.size
         self.cells = n * n
         self.bits = bits = tuple(1 << k for k in range(self.cells))

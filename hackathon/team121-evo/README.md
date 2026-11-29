@@ -24,20 +24,19 @@ python hackathon/team121-evo/tools/sweep.py --pairs evo/team121_opt evo/codex_v3
 
 完整评测由 GitHub Actions 执行。每个候选必须在两个强敌上都改善平均净胜分；同时检查按地图种子配对的分差、最差种子、双方座次、我方得分与对手得分。非法动作、超时、崩溃或决策预算回退增加，均视为质量退化。
 
-## 第二轮搜索预算实验
+## 第三轮地图结构自适应实验
 
 ```sh
-python hackathon/team121-evo/tools/sweep.py --pairs evo/team121_opt evo/codex_v3 no_intercept/team121_opt no_intercept/codex_v3 two_arm/team121_opt two_arm/codex_v3 wide_two_arm/team121_opt wide_two_arm/codex_v3 multi_lite/team121_opt multi_lite/codex_v3 codex_v3/team121_opt --seeds 9301 9302 9303 9304 9305 9306 9307 9308 --jobs 1 --out runs/evo-search-budget
+python hackathon/team121-evo/tools/sweep.py --pairs evo/team121_opt evo/codex_v3 adaptive/team121_opt adaptive/codex_v3 adaptive_no_intercept/team121_opt adaptive_no_intercept/codex_v3 two_arm/team121_opt two_arm/codex_v3 codex_v3/team121_opt --seeds 9401 9402 9403 9404 9405 9406 9407 9408 --jobs 1 --out runs/evo-adaptive
 ```
 
-- `evo`：当前完整多段搜索，62% 预算给两段搜索。
-- `no_intercept`：保留即时切线，关闭多回合远程截击。
-- `two_arm`：关闭三/四段扩展，把完整搜索预算交给两段围地。
-- `wide_two_arm`：两段围地，出发点候选从 10 增至 14。
-- `multi_lite`：保留多段扩展，但把两段搜索预算提高到 82%。
-- `codex_v3/team121_opt`：两个冻结强敌之间的控制赛，校准它们在同一批新地图上的相对强弱。
+- `evo`：完整多段搜索。
+- `adaptive`：计算 2×2 缺陷方块密度；当方块密度 ≥15%，且障碍格 ≥120 或星格 ≥32 时，自动退回两段搜索。
+- `adaptive_no_intercept`：同样的地图自适应，同时关闭多回合远程截击。
+- `two_arm`：两段搜索控制组。
+- `codex_v3/team121_opt`：冻结基准之间的控制赛。
 
-本轮先筛选搜索结构，再用独立新地图验证晋级版本。不能仅凭单个对手、单个种子或训练地图决定默认策略。
+自适应判断只依赖地图本身的地形结构，不读取对手身份，也不使用未来信息。9401–9408 为新筛选地图；晋级候选还需在独立种子上复验。
 
 ## 评测口径
 

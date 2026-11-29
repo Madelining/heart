@@ -48,6 +48,21 @@ class OpponentRegistryTests(unittest.TestCase):
         self.assertTrue(multi_lite.planner.multi_arm)
         self.assertAlmostEqual(multi_lite.planner.baseline_share, 0.82)
 
+        adaptive_block = sweep.load_bot('adaptive', SimpleNamespace(
+            map=Game(generate(9302)).map, seat=0, max_turns=600))
+        self.assertTrue(adaptive_block.planner.adaptive_trigger)
+        self.assertFalse(adaptive_block.planner.multi_arm)
+        self.assertEqual(adaptive_block.planner.baseline_share, 1.0)
+
+        adaptive_lane = sweep.load_bot('adaptive', SimpleNamespace(
+            map=Game(generate(9304)).map, seat=0, max_turns=600))
+        self.assertFalse(adaptive_lane.planner.adaptive_trigger)
+        self.assertTrue(adaptive_lane.planner.multi_arm)
+
+        adaptive_safe = sweep.load_bot('adaptive_no_intercept', init)
+        self.assertTrue(adaptive_safe.planner.adaptive)
+        self.assertFalse(adaptive_safe.intercept)
+
         self.assertEqual(os.environ.get('TEAM121_ATTACK'), old_attack)
         self.assertEqual(os.environ.get('TEAM121_INTERCEPT'), old_intercept)
 
