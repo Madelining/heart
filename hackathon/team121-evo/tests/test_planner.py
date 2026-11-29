@@ -121,7 +121,7 @@ class PlannerTests(unittest.TestCase):
             deadline=time.perf_counter() + 0.5)
         self.assertIsNotNone(result)
         self.assertEqual(result[0], (0, 1, 2, 3))
-        self.assertTrue(result[1] & own)
+        self.assertTrue(result[1] & (1 << ribbon_cell))
 
     def test_control_value_distinguishes_stolen_and_vulnerable_neutral(self):
         game = Game(self.map)

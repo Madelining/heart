@@ -199,7 +199,8 @@ def play(subject, opponent, seed, seat, folder):
                     'local_fallbacks': getattr(bot, 'local_fallbacks', None),
                     'relocations': getattr(bot, 'relocations', None),
                     'cycle_hits': getattr(bot, 'cycle_hits', None),
-                    'no_progress_turns': getattr(bot, 'no_progress_turns', None)}
+                    'no_progress_turns': getattr(bot, 'no_progress_turns', None),
+                    'max_no_progress_turns': getattr(bot, 'max_no_progress_turns', None)}
                    for i, bot in enumerate(bots)]
     (folder / 'diagnostics.json').write_text(json.dumps(diagnostics, indent=2), encoding='utf8')
     partial = folder / 'result.tmp'
@@ -250,7 +251,7 @@ def summarize_directory(folder, also=()):
                         'remote_frontier_empty', 'local_fallbacks', 'relocations', 'cycle_hits']:
                 values = [side.get(key) for side in sides]
                 row[f'{name}_{key}'] = sum(values) if all(v is not None for v in values) else None
-            values = [side.get('no_progress_turns') for side in sides]
+            values = [side.get('max_no_progress_turns') for side in sides]
             row[f'{name}_max_no_progress_turns'] = max(values) if all(v is not None for v in values) else None
             row[f'{name}_timing_censored'] = any(side['censored'] for side in sides)
     with (folder / 'summary.csv').open('w', newline='', encoding='utf8') as out:

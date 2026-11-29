@@ -47,6 +47,7 @@ class Strategy:
         self.recent_states = deque(maxlen=16)
         self.last_own_area = None
         self.no_progress_turns = 0
+        self.max_no_progress_turns = 0
         self.planner_empty = 0
         self.remote_frontier_empty = 0
         self.local_fallbacks = 0
@@ -88,6 +89,8 @@ class Strategy:
                 self.last_own_area = own_area
             else:
                 self.no_progress_turns += 1
+                self.max_no_progress_turns = max(
+                    self.max_no_progress_turns, self.no_progress_turns)
                 self.last_own_area = own_area
             state_key = (p, heading)
             if state_key in self.recent_states:
