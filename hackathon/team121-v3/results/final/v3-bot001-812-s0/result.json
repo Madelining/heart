@@ -1,0 +1,45 @@
+{
+  "mode": "engine",
+  "seed": 812,
+  "names": [
+    "v3",
+    "bot001"
+  ],
+  "turns": 600,
+  "winner": 0,
+  "reason": "limit",
+  "sides": [
+    {
+      "score": 1026,
+      "area": 1055,
+      "stars": 30,
+      "scraps": 0,
+      "illegal": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "connections": 0,
+      "crash": 0,
+      "n": 600,
+      "sum_us": 370475,
+      "max_us": 8902
+    },
+    {
+      "score": 27,
+      "area": 36,
+      "stars": 0,
+      "scraps": 6,
+      "illegal": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "connections": 0,
+      "crash": 0,
+      "n": 600,
+      "sum_us": 2894,
+      "max_us": 71
+    }
+  ],
+  "map_style": "mixed",
+  "defects": 66,
+  "key_cells": 38,
+  "map_sha256": "4487f73472c72f867f7af5e4fd57894e807a77bcd385511bb8b1b9ef97e7eafa"
+}

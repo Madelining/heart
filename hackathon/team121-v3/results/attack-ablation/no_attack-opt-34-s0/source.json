@@ -1,0 +1,31 @@
+{
+  "bots": {
+    "no_attack": {
+      "__init__.py": "a8895c52176190bafbae5f67fb52fd72f681704d00d57f89eecb52fd037b526a",
+      "planner.py": "a7f8b2e93d1499b8182cc7ebd90b9a3bdfa70e87578f610f9bacab3b8fb14981",
+      "strategy.py": "656a14d17eaca86b8a5aefd937e9ffe9678a4570205516b5edcb059c865eacc6",
+      "tactics.py": "fb65638392b9cc042750b2659bd53cb138a706add82c94fe5bd67220be3e0290"
+    },
+    "opt": {
+      "__init__.py": "3910e7a7e5a3f058da4996b2d3c3395052994835e2318343aee05661723186df",
+      "board.py": "607c19f29da4ee10bdc6c36e0c499d569feed8becd12414df690a81c54fcb362",
+      "config.py": "6fdec93083711f47bb35cc5defbea10cc2ead83ecffd4256a61abf61876afe59",
+      "probe.py": "0c7a256faf502f703eb3f8a8d3c722625309a6caea83c64b4beba478a91d7991",
+      "search.py": "1cd68a796ef76ea4b82db8bc3e66c03e068dd0bddf129a304e18aa4f3767d89a",
+      "strategy.py": "e5d0c5da21eff2609a94a1c645690e5dc7ec32d7f68fb8df2a01a881cbc5204e"
+    }
+  },
+  "engine": {
+    "__init__.py": "b909a7cef3c3ef1ee5cb2085998de7c09ede60bed3af9e784b9ad00bb5c8be04",
+    "__main__.py": "a13a476a03a19c7da309a7c419de2700d00efa117050da3d219cae2c9c3d702f",
+    "game.py": "2dc9395ff9ac710bc44ae8400830fecdf241f6b0e56704b6319ad0464102ae19",
+    "maps.py": "2a346645a30b11cbf3bfb4176c0f2f8f9114ef776033e5cd5f75ba06e90f9125",
+    "match.py": "dd2cd4559641c03cf46b7f4cd26593692f78411e4e8d44945ff24414490868eb",
+    "protocol.py": "073a7c458e5ecc551362fb4bf4fe4e0e2d47d0f4412ed206c8abe4acb0c90434",
+    "replay.py": "632c9f52462b1c3acd216b47052ac538f533c216adff7e8edfa552e074e68765",
+    "rules.py": "a0f3b596596276d578e8e6b2aeeaa0c6386611053c29483622a2632432af59df"
+  },
+  "python": "3.12.14",
+  "runtime": "MSC v.1944 64 bit (AMD64)",
+  "runner": "8d22f2327e12224dbb21354879c8a63be5adc856fef546f3118501998c8e24e1"
+}

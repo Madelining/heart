@@ -1,0 +1,41 @@
+{
+  "v3_seat": 0,
+  "replay_verified": true,
+  "python": "3.12.11",
+  "timing": [
+    {
+      "transport_sum_us": 1396877,
+      "transport_max_us": 29244,
+      "wall_sum_us": 1428432,
+      "wall_max_us": 29294
+    },
+    {
+      "transport_sum_us": 3091684,
+      "transport_max_us": 86748,
+      "wall_sum_us": 3121565,
+      "wall_max_us": 86800
+    }
+  ],
+  "bot_sha256": {
+    "v3": {
+      "__init__.py": "a8895c52176190bafbae5f67fb52fd72f681704d00d57f89eecb52fd037b526a",
+      "planner.py": "a7f8b2e93d1499b8182cc7ebd90b9a3bdfa70e87578f610f9bacab3b8fb14981",
+      "strategy.py": "795a47abb577e15aa708c7e439550bc53697b2edad0b9e65837127316557281e",
+      "tactics.py": "fb65638392b9cc042750b2659bd53cb138a706add82c94fe5bd67220be3e0290"
+    },
+    "bot002": {
+      "lib.py": "667caa8ae60f638a5b36ea0bf1b4fd7d5e16eb1aa6a5a1fce0374ffb111773e0",
+      "strategy.py": "2201ed19ceda9c4e026014107b0d06e3b40508a831eefbd26aa5b13be64146b3"
+    }
+  },
+  "engine_sha256": {
+    "__init__.py": "b909a7cef3c3ef1ee5cb2085998de7c09ede60bed3af9e784b9ad00bb5c8be04",
+    "__main__.py": "a13a476a03a19c7da309a7c419de2700d00efa117050da3d219cae2c9c3d702f",
+    "game.py": "2dc9395ff9ac710bc44ae8400830fecdf241f6b0e56704b6319ad0464102ae19",
+    "maps.py": "2a346645a30b11cbf3bfb4176c0f2f8f9114ef776033e5cd5f75ba06e90f9125",
+    "match.py": "dd2cd4559641c03cf46b7f4cd26593692f78411e4e8d44945ff24414490868eb",
+    "protocol.py": "073a7c458e5ecc551362fb4bf4fe4e0e2d47d0f4412ed206c8abe4acb0c90434",
+    "replay.py": "632c9f52462b1c3acd216b47052ac538f533c216adff7e8edfa552e074e68765",
+    "rules.py": "a0f3b596596276d578e8e6b2aeeaa0c6386611053c29483622a2632432af59df"
+  }
+}

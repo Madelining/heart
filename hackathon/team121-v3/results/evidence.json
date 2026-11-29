@@ -1,0 +1,435 @@
+{
+  "attack-ablation": {
+    "candidate_decisions": 9600,
+    "candidate_games": 16,
+    "candidate_modes": {
+      "expand": 391,
+      "follow": 9074,
+      "local": 31,
+      "return": 104
+    },
+    "candidate_sources": {
+      "__init__.py": "a8895c52176190bafbae5f67fb52fd72f681704d00d57f89eecb52fd037b526a",
+      "planner.py": "a7f8b2e93d1499b8182cc7ebd90b9a3bdfa70e87578f610f9bacab3b8fb14981",
+      "strategy.py": "656a14d17eaca86b8a5aefd937e9ffe9678a4570205516b5edcb059c865eacc6",
+      "tactics.py": "fb65638392b9cc042750b2659bd53cb138a706add82c94fe5bd67220be3e0290"
+    },
+    "games": 16,
+    "maps": {
+      "31": {
+        "defects": 42,
+        "key_cells": 30,
+        "map_sha256": "6544a462b34cdd1e6e2cf2f3d24a6dfe6743f09f48eb79edb1c07a756aee275d",
+        "map_style": "walls"
+      },
+      "32": {
+        "defects": 136,
+        "key_cells": 32,
+        "map_sha256": "821bc085a8f6908d33214486edc285cc5ae1fc2a0b12e29390c9137029f8fd10",
+        "map_style": "lanes"
+      },
+      "33": {
+        "defects": 150,
+        "key_cells": 34,
+        "map_sha256": "dba245fcb8218de80178e489e1f3a31b337447c0350a0f94f336f90169bee8b5",
+        "map_style": "blocks"
+      },
+      "34": {
+        "defects": 20,
+        "key_cells": 36,
+        "map_sha256": "94edaa5a92fb67d8152ac9b976bff934961501133a31ed046925bfe2044811f7",
+        "map_style": "open"
+      }
+    }
+  },
+  "baseline": {
+    "candidate_decisions": 0,
+    "candidate_games": 0,
+    "candidate_modes": {},
+    "candidate_sources": null,
+    "games": 16,
+    "maps": {
+      "31": {
+        "defects": 42,
+        "key_cells": 30,
+        "map_sha256": "6544a462b34cdd1e6e2cf2f3d24a6dfe6743f09f48eb79edb1c07a756aee275d",
+        "map_style": "walls"
+      },
+      "32": {
+        "defects": 136,
+        "key_cells": 32,
+        "map_sha256": "821bc085a8f6908d33214486edc285cc5ae1fc2a0b12e29390c9137029f8fd10",
+        "map_style": "lanes"
+      },
+      "33": {
+        "defects": 150,
+        "key_cells": 34,
+        "map_sha256": "dba245fcb8218de80178e489e1f3a31b337447c0350a0f94f336f90169bee8b5",
+        "map_style": "blocks"
+      },
+      "34": {
+        "defects": 20,
+        "key_cells": 36,
+        "map_sha256": "94edaa5a92fb67d8152ac9b976bff934961501133a31ed046925bfe2044811f7",
+        "map_style": "open"
+      }
+    }
+  },
+  "control": {
+    "candidate_decisions": 0,
+    "candidate_games": 0,
+    "candidate_modes": {},
+    "candidate_sources": null,
+    "games": 48,
+    "maps": {
+      "801": {
+        "defects": 32,
+        "key_cells": 18,
+        "map_sha256": "f82c3ecd8794547ee9b0c38bf6aae241cb2f64784192735c3046d00ad66aab4a",
+        "map_style": "open"
+      },
+      "802": {
+        "defects": 22,
+        "key_cells": 44,
+        "map_sha256": "8ab303d77ecf1e886ca59c05940d84a371d149c044b7037cd17ed744d37ee813",
+        "map_style": "open"
+      },
+      "803": {
+        "defects": 78,
+        "key_cells": 32,
+        "map_sha256": "1ae30c5deb402a7775a8f234e32dd1e65cce56a562b14c62e8ac1f6d4591ab36",
+        "map_style": "lanes"
+      },
+      "804": {
+        "defects": 36,
+        "key_cells": 30,
+        "map_sha256": "de39184478b94f3a63f7fb8a435989f358f47f02463ec899c50b852e38904e94",
+        "map_style": "walls"
+      },
+      "805": {
+        "defects": 56,
+        "key_cells": 42,
+        "map_sha256": "1b00cc5d0a8b03b0ae010b6ae1164c28e9b0f178e7a8e38b924c9b4d4cb7cb6f",
+        "map_style": "mixed"
+      },
+      "806": {
+        "defects": 98,
+        "key_cells": 24,
+        "map_sha256": "abbd610677b20be3ccbf22cf327d578cd84018088e8fd3b97cef0733683421f6",
+        "map_style": "lanes"
+      },
+      "807": {
+        "defects": 98,
+        "key_cells": 20,
+        "map_sha256": "2d117563d4c82aa9892f344ef13cb821bca5e9b99cea339bf270f6fe668b7f98",
+        "map_style": "mixed"
+      },
+      "808": {
+        "defects": 144,
+        "key_cells": 40,
+        "map_sha256": "4ccc69cf4af234ff5afb81ebe349d5cad4a0fcd5d20ff7609592f9c60bac494f",
+        "map_style": "blocks"
+      },
+      "809": {
+        "defects": 30,
+        "key_cells": 36,
+        "map_sha256": "74cf960f71551ac3e6dc568bae8b121ea13a50d6119c28c6cb1a8e646e887781",
+        "map_style": "open"
+      },
+      "810": {
+        "defects": 102,
+        "key_cells": 28,
+        "map_sha256": "e0f8d6255e5739e6e51bd7a19f0732c7b225fb088f7f20f14a7d0199fbab190b",
+        "map_style": "mixed"
+      },
+      "811": {
+        "defects": 98,
+        "key_cells": 28,
+        "map_sha256": "961feb9e347ecf3ac85c300044ec71db111da5529f70e1e240daf2fa625329af",
+        "map_style": "walls"
+      },
+      "812": {
+        "defects": 66,
+        "key_cells": 38,
+        "map_sha256": "4487f73472c72f867f7af5e4fd57894e807a77bcd385511bb8b1b9ef97e7eafa",
+        "map_style": "mixed"
+      }
+    }
+  },
+  "final": {
+    "candidate_decisions": 72000,
+    "candidate_games": 120,
+    "candidate_modes": {
+      "cut": 51,
+      "expand": 3156,
+      "follow": 67387,
+      "intercept": 208,
+      "local": 248,
+      "return": 950
+    },
+    "candidate_sources": {
+      "__init__.py": "a8895c52176190bafbae5f67fb52fd72f681704d00d57f89eecb52fd037b526a",
+      "planner.py": "a7f8b2e93d1499b8182cc7ebd90b9a3bdfa70e87578f610f9bacab3b8fb14981",
+      "strategy.py": "795a47abb577e15aa708c7e439550bc53697b2edad0b9e65837127316557281e",
+      "tactics.py": "fb65638392b9cc042750b2659bd53cb138a706add82c94fe5bd67220be3e0290"
+    },
+    "games": 120,
+    "maps": {
+      "801": {
+        "defects": 32,
+        "key_cells": 18,
+        "map_sha256": "f82c3ecd8794547ee9b0c38bf6aae241cb2f64784192735c3046d00ad66aab4a",
+        "map_style": "open"
+      },
+      "802": {
+        "defects": 22,
+        "key_cells": 44,
+        "map_sha256": "8ab303d77ecf1e886ca59c05940d84a371d149c044b7037cd17ed744d37ee813",
+        "map_style": "open"
+      },
+      "803": {
+        "defects": 78,
+        "key_cells": 32,
+        "map_sha256": "1ae30c5deb402a7775a8f234e32dd1e65cce56a562b14c62e8ac1f6d4591ab36",
+        "map_style": "lanes"
+      },
+      "804": {
+        "defects": 36,
+        "key_cells": 30,
+        "map_sha256": "de39184478b94f3a63f7fb8a435989f358f47f02463ec899c50b852e38904e94",
+        "map_style": "walls"
+      },
+      "805": {
+        "defects": 56,
+        "key_cells": 42,
+        "map_sha256": "1b00cc5d0a8b03b0ae010b6ae1164c28e9b0f178e7a8e38b924c9b4d4cb7cb6f",
+        "map_style": "mixed"
+      },
+      "806": {
+        "defects": 98,
+        "key_cells": 24,
+        "map_sha256": "abbd610677b20be3ccbf22cf327d578cd84018088e8fd3b97cef0733683421f6",
+        "map_style": "lanes"
+      },
+      "807": {
+        "defects": 98,
+        "key_cells": 20,
+        "map_sha256": "2d117563d4c82aa9892f344ef13cb821bca5e9b99cea339bf270f6fe668b7f98",
+        "map_style": "mixed"
+      },
+      "808": {
+        "defects": 144,
+        "key_cells": 40,
+        "map_sha256": "4ccc69cf4af234ff5afb81ebe349d5cad4a0fcd5d20ff7609592f9c60bac494f",
+        "map_style": "blocks"
+      },
+      "809": {
+        "defects": 30,
+        "key_cells": 36,
+        "map_sha256": "74cf960f71551ac3e6dc568bae8b121ea13a50d6119c28c6cb1a8e646e887781",
+        "map_style": "open"
+      },
+      "810": {
+        "defects": 102,
+        "key_cells": 28,
+        "map_sha256": "e0f8d6255e5739e6e51bd7a19f0732c7b225fb088f7f20f14a7d0199fbab190b",
+        "map_style": "mixed"
+      },
+      "811": {
+        "defects": 98,
+        "key_cells": 28,
+        "map_sha256": "961feb9e347ecf3ac85c300044ec71db111da5529f70e1e240daf2fa625329af",
+        "map_style": "walls"
+      },
+      "812": {
+        "defects": 66,
+        "key_cells": 38,
+        "map_sha256": "4487f73472c72f867f7af5e4fd57894e807a77bcd385511bb8b1b9ef97e7eafa",
+        "map_style": "mixed"
+      }
+    }
+  },
+  "final-train": {
+    "candidate_decisions": 33600,
+    "candidate_games": 56,
+    "candidate_modes": {
+      "cut": 7,
+      "expand": 1376,
+      "follow": 31619,
+      "intercept": 25,
+      "local": 141,
+      "return": 432
+    },
+    "candidate_sources": {
+      "__init__.py": "a8895c52176190bafbae5f67fb52fd72f681704d00d57f89eecb52fd037b526a",
+      "planner.py": "a7f8b2e93d1499b8182cc7ebd90b9a3bdfa70e87578f610f9bacab3b8fb14981",
+      "strategy.py": "795a47abb577e15aa708c7e439550bc53697b2edad0b9e65837127316557281e",
+      "tactics.py": "fb65638392b9cc042750b2659bd53cb138a706add82c94fe5bd67220be3e0290"
+    },
+    "games": 56,
+    "maps": {
+      "31": {
+        "defects": 42,
+        "key_cells": 30,
+        "map_sha256": "6544a462b34cdd1e6e2cf2f3d24a6dfe6743f09f48eb79edb1c07a756aee275d",
+        "map_style": "walls"
+      },
+      "32": {
+        "defects": 136,
+        "key_cells": 32,
+        "map_sha256": "821bc085a8f6908d33214486edc285cc5ae1fc2a0b12e29390c9137029f8fd10",
+        "map_style": "lanes"
+      },
+      "33": {
+        "defects": 150,
+        "key_cells": 34,
+        "map_sha256": "dba245fcb8218de80178e489e1f3a31b337447c0350a0f94f336f90169bee8b5",
+        "map_style": "blocks"
+      },
+      "34": {
+        "defects": 20,
+        "key_cells": 36,
+        "map_sha256": "94edaa5a92fb67d8152ac9b976bff934961501133a31ed046925bfe2044811f7",
+        "map_style": "open"
+      }
+    }
+  },
+  "holdout": {
+    "candidate_decisions": 72000,
+    "candidate_games": 120,
+    "candidate_modes": {
+      "cut": 52,
+      "expand": 3148,
+      "follow": 67432,
+      "intercept": 217,
+      "local": 242,
+      "return": 909
+    },
+    "candidate_sources": {
+      "__init__.py": "a8895c52176190bafbae5f67fb52fd72f681704d00d57f89eecb52fd037b526a",
+      "planner.py": "a7f8b2e93d1499b8182cc7ebd90b9a3bdfa70e87578f610f9bacab3b8fb14981",
+      "strategy.py": "656a14d17eaca86b8a5aefd937e9ffe9678a4570205516b5edcb059c865eacc6",
+      "tactics.py": "fb65638392b9cc042750b2659bd53cb138a706add82c94fe5bd67220be3e0290"
+    },
+    "games": 120,
+    "maps": {
+      "801": {
+        "defects": 32,
+        "key_cells": 18,
+        "map_sha256": "f82c3ecd8794547ee9b0c38bf6aae241cb2f64784192735c3046d00ad66aab4a",
+        "map_style": "open"
+      },
+      "802": {
+        "defects": 22,
+        "key_cells": 44,
+        "map_sha256": "8ab303d77ecf1e886ca59c05940d84a371d149c044b7037cd17ed744d37ee813",
+        "map_style": "open"
+      },
+      "803": {
+        "defects": 78,
+        "key_cells": 32,
+        "map_sha256": "1ae30c5deb402a7775a8f234e32dd1e65cce56a562b14c62e8ac1f6d4591ab36",
+        "map_style": "lanes"
+      },
+      "804": {
+        "defects": 36,
+        "key_cells": 30,
+        "map_sha256": "de39184478b94f3a63f7fb8a435989f358f47f02463ec899c50b852e38904e94",
+        "map_style": "walls"
+      },
+      "805": {
+        "defects": 56,
+        "key_cells": 42,
+        "map_sha256": "1b00cc5d0a8b03b0ae010b6ae1164c28e9b0f178e7a8e38b924c9b4d4cb7cb6f",
+        "map_style": "mixed"
+      },
+      "806": {
+        "defects": 98,
+        "key_cells": 24,
+        "map_sha256": "abbd610677b20be3ccbf22cf327d578cd84018088e8fd3b97cef0733683421f6",
+        "map_style": "lanes"
+      },
+      "807": {
+        "defects": 98,
+        "key_cells": 20,
+        "map_sha256": "2d117563d4c82aa9892f344ef13cb821bca5e9b99cea339bf270f6fe668b7f98",
+        "map_style": "mixed"
+      },
+      "808": {
+        "defects": 144,
+        "key_cells": 40,
+        "map_sha256": "4ccc69cf4af234ff5afb81ebe349d5cad4a0fcd5d20ff7609592f9c60bac494f",
+        "map_style": "blocks"
+      },
+      "809": {
+        "defects": 30,
+        "key_cells": 36,
+        "map_sha256": "74cf960f71551ac3e6dc568bae8b121ea13a50d6119c28c6cb1a8e646e887781",
+        "map_style": "open"
+      },
+      "810": {
+        "defects": 102,
+        "key_cells": 28,
+        "map_sha256": "e0f8d6255e5739e6e51bd7a19f0732c7b225fb088f7f20f14a7d0199fbab190b",
+        "map_style": "mixed"
+      },
+      "811": {
+        "defects": 98,
+        "key_cells": 28,
+        "map_sha256": "961feb9e347ecf3ac85c300044ec71db111da5529f70e1e240daf2fa625329af",
+        "map_style": "walls"
+      },
+      "812": {
+        "defects": 66,
+        "key_cells": 38,
+        "map_sha256": "4487f73472c72f867f7af5e4fd57894e807a77bcd385511bb8b1b9ef97e7eafa",
+        "map_style": "mixed"
+      }
+    }
+  },
+  "train-first": {
+    "candidate_decisions": 24000,
+    "candidate_games": 40,
+    "candidate_modes": {
+      "cut": 12,
+      "expand": 971,
+      "follow": 22644,
+      "intercept": 21,
+      "local": 107,
+      "return": 245
+    },
+    "candidate_sources": {
+      "__init__.py": "a8895c52176190bafbae5f67fb52fd72f681704d00d57f89eecb52fd037b526a",
+      "planner.py": "a7f8b2e93d1499b8182cc7ebd90b9a3bdfa70e87578f610f9bacab3b8fb14981",
+      "strategy.py": "656a14d17eaca86b8a5aefd937e9ffe9678a4570205516b5edcb059c865eacc6",
+      "tactics.py": "fb65638392b9cc042750b2659bd53cb138a706add82c94fe5bd67220be3e0290"
+    },
+    "games": 40,
+    "maps": {
+      "31": {
+        "defects": 42,
+        "key_cells": 30,
+        "map_sha256": "6544a462b34cdd1e6e2cf2f3d24a6dfe6743f09f48eb79edb1c07a756aee275d",
+        "map_style": "walls"
+      },
+      "32": {
+        "defects": 136,
+        "key_cells": 32,
+        "map_sha256": "821bc085a8f6908d33214486edc285cc5ae1fc2a0b12e29390c9137029f8fd10",
+        "map_style": "lanes"
+      },
+      "33": {
+        "defects": 150,
+        "key_cells": 34,
+        "map_sha256": "dba245fcb8218de80178e489e1f3a31b337447c0350a0f94f336f90169bee8b5",
+        "map_style": "blocks"
+      },
+      "34": {
+        "defects": 20,
+        "key_cells": 36,
+        "map_sha256": "94edaa5a92fb67d8152ac9b976bff934961501133a31ed046925bfe2044811f7",
+        "map_style": "open"
+      }
+    }
+  }
+}

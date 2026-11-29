@@ -1,0 +1,18 @@
+[
+  {
+    "modes": {},
+    "fallback_exceptions": null,
+    "internal_deadlines": null
+  },
+  {
+    "modes": {
+      "expand": 27,
+      "follow": 567,
+      "intercept": 1,
+      "cut": 1,
+      "local": 4
+    },
+    "fallback_exceptions": 0,
+    "internal_deadlines": 0
+  }
+]

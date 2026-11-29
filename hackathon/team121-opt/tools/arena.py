@@ -111,13 +111,13 @@ def fast_game(kit, labels, seed, payload):
     return g,errors,history
 
 
-def http_game(kit, labels, payload, target, native=True):
+def http_game(kit, labels, payload, target, native=True, *, bot_dirs=None, client_adapter=None):
     from contextlib import ExitStack
     from engine.match import Match,ProcessBot
     from engine.protocol import dumps
     from engine.replay import read_referee_log,verify_replay
     import secrets
-    dirs=directories(kit)
+    dirs=directories(kit) if bot_dirs is None else bot_dirs
     if native:
         from sdk.submission import submission_language
         client_class=ProcessBot
@@ -131,6 +131,8 @@ def http_game(kit, labels, payload, target, native=True):
                 return ([sys.executable,str(ROOT/"tools/compat_host.py"),"--kit",str(kit),
                          "--bot",str(self.directory)],kit)
         client_class=LocalHost
+    if client_adapter is not None:
+        client_class=client_adapter(client_class)
     with ExitStack() as resources:
         clients=[]
         for name in labels:

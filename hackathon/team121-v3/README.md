@@ -1,0 +1,52 @@
+# 曝光领地 · team121 v3
+
+本版从零实现围地规划与战术控制。策略为每条候选路线选择出发点、两个外扩路段和沿可通行格绕障的归途，再用棋盘外沿泛洪、露边及敌我领地变化计算闭合后的净分差。对手最早可触及我方轮廓的回合、我方归途长度、当前领先分数和剩余时间共同决定是否继续。官方裁判处理每个子步，策略对近身交锋和可能在加速第二步完成的切线调用原引擎推演。
+
+## 本地验证
+
+解压完整工程，进入含 `player-kit`、`hackathon` 两个目录的根目录。以下命令在 Windows PowerShell 或常见 Unix shell 均可运行。实测 Python 3.12，仅需标准库。`--out` 指向本次新建的目录，默认单进程适合复测延时。
+
+```sh
+python -m unittest discover -s hackathon/team121-v3/tests -v
+python hackathon/team121-v3/tools/sweep.py --pairs v3/bot002 --seeds 42 --out runs/first-match
+python hackathon/team121-v3/tools/http_match.py --mode compat --opponent bot002 --seed 1201 --out runs/http-1201
+```
+
+第一条覆盖位棋盘计分、威胁距离、双方同时移动、冲突和加速闭合。第二条调用官方 `Game.step`，每图换边并生成逐回合记录及汇总表。第三条启动两个独立 Bot 进程，通过官方 HTTP 裁判打满两席并复核回放。HTTP 验证需要允许本机回环通信。
+
+## 复现实验
+
+```sh
+python hackathon/team121-v3/tools/sweep.py --pairs v3/bot002 no_attack/bot002 v3/bot003 no_attack/bot003 v3/opt no_attack/opt v3/v2 --split train --out runs/training
+python hackathon/team121-v3/tools/sweep.py --pairs v2/bot002 opt/bot002 --split holdout --out runs/control
+python hackathon/team121-v3/tools/sweep.py --pairs v3/bot001 v3/bot002 v3/bot003 v3/v2 v3/opt --split holdout --also runs/control --out runs/final
+python hackathon/team121-v3/tools/evidence.py --replay
+```
+
+前三条重新运行 Bot。训练种子为 31–34，独立种子为 801–812。可用 `--jobs 4` 并行跑多局。CPU 负载会影响对手的限时搜索和双方实测耗时。最后一条使用归档中的指令与裁判用时重算，逐回合核对事件和最终比分，再生成汇总表。
+
+## 提交与 SDK
+
+将 [team121_agent](bots/team121_agent) 整个目录作为 Python Bot 提交根目录，保留 `bot.json`、`requirements.txt`、`README.md` 及全部 Python 文件。入口为 `Strategy(init).act(state)`。每局独立保存搜索状态，每回合只返回 `U/D/L/R` 之一。策略不会向标准输出写日志。正式比赛的命令行、HTTP 封装及进程生命周期由比赛 SDK 提供。
+
+本工程附有仓库中可核实的官方引擎、三份基准 Bot 和本地兼容主机。赛事原生 `sdk/python` 未包含在现有材料里。取得完整官方选手包后，将下列路径换为材料包根目录，即可验证原生启动、换边对战和回放。
+
+```sh
+python hackathon/team121-v3/tools/http_match.py --mode native --kit /path/to/official/player-kit --opponent bot002 --seed 42 --out runs/native-42
+```
+
+## 参数与证据
+
+| 配置 | 交付值 | 位置 |
+|---|---:|---|
+| 单回合内部工作预算 | 85 ms | `strategy.py` 中的 `act` |
+| 近身交锋推演距离 | 曼哈顿距离 ≤5 | `strategy.py` |
+| 主动截击 | 默认开启 | 训练时使用 `no_attack` 对照；直接调用可设 `TEAM121_ATTACK=0` |
+| 候选出发点上限 | 10 | `planner.py` 中的 `_departures` |
+| 围地行程上限 | 外扩加归家 57 回合，同时受剩余回合限制 | `planner.py` |
+
+最终交付版成绩在 `results/final`，最终训练与消融在 `results/final-train`，同图旧版本控制组在 `results/control`。早期版本的代码快照在 `baselines/pre-fix`。外层的 `hackathon/team121-opt` 保存既有优化版和旧 v2。每场进程内对局附有结果和压缩指令记录，最终实验还记录源码哈希、未截断的实测用时和异常兜底次数。
+
+源码签名记录的是跑测时的文件字节。测试机把部分官方源文件检出为 Windows CRLF 换行，完整工程 ZIP 保存 Git 中的原始 LF 字节。最终版 v3 策略文件在两处的签名一致。
+
+[规则与 SDK 审计](docs/AUDIT.md) · [策略设计](docs/STRATEGY.md) · [实验结果](docs/RESULTS.md) · [HTTP 测试](docs/HTTP.md) · [版本变更](CHANGELOG.md)

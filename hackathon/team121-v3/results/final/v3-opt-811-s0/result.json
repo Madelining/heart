@@ -1,0 +1,45 @@
+{
+  "mode": "engine",
+  "seed": 811,
+  "names": [
+    "v3",
+    "opt"
+  ],
+  "turns": 600,
+  "winner": 0,
+  "reason": "limit",
+  "sides": [
+    {
+      "score": 752,
+      "area": 825,
+      "stars": 18,
+      "scraps": 0,
+      "illegal": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "connections": 0,
+      "crash": 0,
+      "n": 600,
+      "sum_us": 357212,
+      "max_us": 7594
+    },
+    {
+      "score": 595,
+      "area": 650,
+      "stars": 10,
+      "scraps": 0,
+      "illegal": 0,
+      "errors": 0,
+      "timeouts": 0,
+      "connections": 0,
+      "crash": 0,
+      "n": 600,
+      "sum_us": 1531825,
+      "max_us": 33288
+    }
+  ],
+  "map_style": "walls",
+  "defects": 98,
+  "key_cells": 28,
+  "map_sha256": "961feb9e347ecf3ac85c300044ec71db111da5529f70e1e240daf2fa625329af"
+}

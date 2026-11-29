@@ -1,0 +1,165 @@
+{
+  "v2": [
+    {
+      "opponent": "bot002",
+      "complete_seeds": 12,
+      "excluded_seeds": [],
+      "by_seed": [
+        {
+          "seed": 801,
+          "win_rate_change": 0.0,
+          "score_margin_change": -87.5
+        },
+        {
+          "seed": 802,
+          "win_rate_change": 0.0,
+          "score_margin_change": 438.5
+        },
+        {
+          "seed": 803,
+          "win_rate_change": -0.5,
+          "score_margin_change": -331.0
+        },
+        {
+          "seed": 804,
+          "win_rate_change": 0.0,
+          "score_margin_change": 106.0
+        },
+        {
+          "seed": 805,
+          "win_rate_change": 0.0,
+          "score_margin_change": -50.0
+        },
+        {
+          "seed": 806,
+          "win_rate_change": 0.0,
+          "score_margin_change": 208.5
+        },
+        {
+          "seed": 807,
+          "win_rate_change": 0.0,
+          "score_margin_change": 256.5
+        },
+        {
+          "seed": 808,
+          "win_rate_change": 0.0,
+          "score_margin_change": 104.5
+        },
+        {
+          "seed": 809,
+          "win_rate_change": 0.5,
+          "score_margin_change": 90.5
+        },
+        {
+          "seed": 810,
+          "win_rate_change": 0.0,
+          "score_margin_change": 162.0
+        },
+        {
+          "seed": 811,
+          "win_rate_change": 0.0,
+          "score_margin_change": -10.5
+        },
+        {
+          "seed": 812,
+          "win_rate_change": 0.0,
+          "score_margin_change": 123.5
+        }
+      ],
+      "win_rate_change": 0.0,
+      "score_margin_change": 84.25
+    }
+  ],
+  "opt": [
+    {
+      "opponent": "bot002",
+      "complete_seeds": 12,
+      "excluded_seeds": [],
+      "by_seed": [
+        {
+          "seed": 801,
+          "win_rate_change": 0.0,
+          "score_margin_change": 167.0
+        },
+        {
+          "seed": 802,
+          "win_rate_change": 0.0,
+          "score_margin_change": 199.0
+        },
+        {
+          "seed": 803,
+          "win_rate_change": -0.5,
+          "score_margin_change": 129.0
+        },
+        {
+          "seed": 804,
+          "win_rate_change": 0.0,
+          "score_margin_change": -136.0
+        },
+        {
+          "seed": 805,
+          "win_rate_change": 0.0,
+          "score_margin_change": 192.0
+        },
+        {
+          "seed": 806,
+          "win_rate_change": 0.0,
+          "score_margin_change": 93.0
+        },
+        {
+          "seed": 807,
+          "win_rate_change": 0.0,
+          "score_margin_change": 217.5
+        },
+        {
+          "seed": 808,
+          "win_rate_change": 0.0,
+          "score_margin_change": -29.0
+        },
+        {
+          "seed": 809,
+          "win_rate_change": 0.0,
+          "score_margin_change": 234.5
+        },
+        {
+          "seed": 810,
+          "win_rate_change": 0.0,
+          "score_margin_change": 165.5
+        },
+        {
+          "seed": 811,
+          "win_rate_change": 0.0,
+          "score_margin_change": -103.0
+        },
+        {
+          "seed": 812,
+          "win_rate_change": 0.0,
+          "score_margin_change": -58.5
+        }
+      ],
+      "win_rate_change": -0.041666666666666664,
+      "score_margin_change": 89.25
+    }
+  ],
+  "no_attack": [
+    {
+      "opponent": "bot002",
+      "complete_seeds": 0,
+      "excluded_seeds": [
+        801,
+        802,
+        803,
+        804,
+        805,
+        806,
+        807,
+        808,
+        809,
+        810,
+        811,
+        812
+      ],
+      "by_seed": []
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "v2": [
+    {
+      "opponent": "bot002",
+      "complete_seeds": 0,
+      "excluded_seeds": [],
+      "by_seed": []
+    }
+  ],
+  "opt": [
+    {
+      "opponent": "bot002",
+      "complete_seeds": 0,
+      "excluded_seeds": [],
+      "by_seed": []
+    }
+  ],
+  "no_attack": [
+    {
+      "opponent": "bot002",
+      "complete_seeds": 0,
+      "excluded_seeds": [],
+      "by_seed": []
+    }
+  ]
+}

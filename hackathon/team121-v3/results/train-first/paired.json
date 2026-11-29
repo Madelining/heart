@@ -1,0 +1,95 @@
+{
+  "v2": [
+    {
+      "opponent": "bot002",
+      "complete_seeds": 4,
+      "excluded_seeds": [],
+      "by_seed": [
+        {
+          "seed": 31,
+          "win_rate_change": 0.5,
+          "score_margin_change": 519.0
+        },
+        {
+          "seed": 32,
+          "win_rate_change": 0.5,
+          "score_margin_change": 417.5
+        },
+        {
+          "seed": 33,
+          "win_rate_change": 0.0,
+          "score_margin_change": 231.0
+        },
+        {
+          "seed": 34,
+          "win_rate_change": 0.5,
+          "score_margin_change": 197.5
+        }
+      ],
+      "win_rate_change": 0.375,
+      "score_margin_change": 341.25
+    }
+  ],
+  "opt": [
+    {
+      "opponent": "bot002",
+      "complete_seeds": 4,
+      "excluded_seeds": [],
+      "by_seed": [
+        {
+          "seed": 31,
+          "win_rate_change": 0.5,
+          "score_margin_change": 187.0
+        },
+        {
+          "seed": 32,
+          "win_rate_change": 0.5,
+          "score_margin_change": 499.0
+        },
+        {
+          "seed": 33,
+          "win_rate_change": 0.0,
+          "score_margin_change": -124.5
+        },
+        {
+          "seed": 34,
+          "win_rate_change": 0.0,
+          "score_margin_change": 15.5
+        }
+      ],
+      "win_rate_change": 0.25,
+      "score_margin_change": 144.25
+    }
+  ],
+  "no_attack": [
+    {
+      "opponent": "bot002",
+      "complete_seeds": 4,
+      "excluded_seeds": [],
+      "by_seed": [
+        {
+          "seed": 31,
+          "win_rate_change": 0.0,
+          "score_margin_change": 0.0
+        },
+        {
+          "seed": 32,
+          "win_rate_change": 0.0,
+          "score_margin_change": 0.0
+        },
+        {
+          "seed": 33,
+          "win_rate_change": 0.0,
+          "score_margin_change": 0.0
+        },
+        {
+          "seed": 34,
+          "win_rate_change": 0.0,
+          "score_margin_change": -33.0
+        }
+      ],
+      "win_rate_change": 0.0,
+      "score_margin_change": -8.25
+    }
+  ]
+}
