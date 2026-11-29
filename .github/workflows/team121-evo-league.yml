@@ -36,22 +36,22 @@ jobs:
       - name: Unit tests and strategy regression tests
         run: python -m unittest discover -s hackathon/team121-evo/tests -v
 
-      - name: Paired territory-control league against both frozen strong opponents
+      - name: Paired rotation-symmetry league against both frozen strong opponents
         run: >-
           python hackathon/team121-evo/tools/sweep.py
           --pairs
           evo/team121_opt
           evo/codex_v3
-          retain/team121_opt
-          retain/codex_v3
-          raid/team121_opt
-          raid/codex_v3
-          retain_replan/team121_opt
-          retain_replan/codex_v3
-          replan/team121_opt
-          replan/codex_v3
+          legacy_order/team121_opt
+          legacy_order/codex_v3
+          symmetry_raid/team121_opt
+          symmetry_raid/codex_v3
+          symmetry_two_arm/team121_opt
+          symmetry_two_arm/codex_v3
+          symmetry_wide/team121_opt
+          symmetry_wide/codex_v3
           --seeds
-          9501 9502 9503 9504 9505 9506 9507 9508
+          9601 9602 9603 9604 9605 9606 9607 9608
           --jobs 1
           --out runs/evo-dual-opponent
 

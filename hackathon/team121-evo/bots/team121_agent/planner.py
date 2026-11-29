@@ -24,6 +24,7 @@ FOURTH_LENGTHS = (4, 8)
 class Planner:
     def __init__(self, board, seat):
         self.side = seat
+        self.symmetry = os.environ.get("TEAM121_SYMMETRY", "1") != "0"
         self.multi_arm = os.environ.get("TEAM121_MULTI_ARM", "1") != "0"
         self.control = os.environ.get("TEAM121_CONTROL", "off")
         if self.control not in ("off", "retain", "raid"):
@@ -78,6 +79,9 @@ class Planner:
         self.base = tuple(sum(bits[k] for k, s in enumerate(board.base) if s == side)
                           for side in range(2))
         self.enemy_base = tuple(board.calib[1 - seat])
+        self.home_base = tuple(board.calib[seat])
+        self.forward_sign = -1 if seat == 0 else 1
+        self.right_sign = 1 if seat == 0 else -1
         self.steps = []
         self.near = []
         for k in range(self.cells):
@@ -176,7 +180,10 @@ class Planner:
             state = (k, facing)
             if len(parents) % 32 == 0 and perf_counter() >= deadline:
                 break
-            for direction, step in enumerate(self.steps[k]):
+            directions = ((facing, (facing + 1) % 4, (facing - 1) % 4)
+                          if self.symmetry else range(4))
+            for direction in directions:
+                step = self.steps[k][direction]
                 if direction == (facing ^ 2) or step is None:
                     continue
                 first, end, mask = step
@@ -203,7 +210,19 @@ class Planner:
                 merit = (potential - .58*transit + .16*min(reach[end], 30)
                          - .11*forward_distance - 1.3*max(0, 7 - reach[end]))
                 candidates.append((merit, k, direction, facing, transit))
-        candidates.sort(reverse=True)
+        if self.symmetry:
+            cx, cy = self.home_base
+            def departure_order(candidate):
+                merit, k, direction, facing, transit = candidate
+                x, y = k % n, k // n
+                forward = (y - cy) * self.forward_sign
+                lateral = (x - cx) * self.right_sign
+                return (-merit, -forward, -lateral,
+                        (direction - heading) % 4,
+                        (facing - heading) % 4, transit)
+            candidates.sort(key=departure_order)
+        else:
+            candidates.sort(reverse=True)
         # Preserve distinct departure fronts and orientations within the work cap.
         selected = []
         for merit, k, direction, facing, transit in candidates:
@@ -265,7 +284,10 @@ class Planner:
             if deadline is not None and perf_counter() >= deadline:
                 return None
             best = None
-            for d, step in enumerate(self.steps[k]):
+            directions = ((facing, (facing + 1) % 4, (facing - 1) % 4)
+                          if self.symmetry else range(4))
+            for d in directions:
+                step = self.steps[k][d]
                 if step is None or d == (facing ^ 2):
                     continue
                 first, end, mask = step
@@ -275,8 +297,9 @@ class Planner:
                 # Equal-length returns on opposite sides of an obstacle form
                 # different polygons. Tie-breaking away from the outward arm
                 # keeps them geographically separate.
+                tie_direction = (d - facing) % 4 if self.symmetry else d
                 key = (0 if closes else distance[end]+1, d != preferred,
-                       d != facing, -min(20, reach[end]), d)
+                       d != facing, -min(20, reach[end]), tie_direction)
                 if best is None or key < best[0]:
                     best = (key, d, first, end, mask, closes)
             if best is None:

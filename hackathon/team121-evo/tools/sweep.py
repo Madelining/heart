@@ -44,6 +44,10 @@ BOT_DIRS = {**arena.directories(KIT),
             'raid': ROOT / 'bots/team121_agent',
             'retain_replan': ROOT / 'bots/team121_agent',
             'replan': ROOT / 'bots/team121_agent',
+            'legacy_order': ROOT / 'bots/team121_agent',
+            'symmetry_raid': ROOT / 'bots/team121_agent',
+            'symmetry_two_arm': ROOT / 'bots/team121_agent',
+            'symmetry_wide': ROOT / 'bots/team121_agent',
             # Frozen previous v3 candidate; never edit this baseline in evo.
             'codex_v3': ROOT.parent / 'team121-v3' / 'baselines' / 'codex-v3' / 'bots' / 'team121_agent',
             # Frozen independent optimized branch.
@@ -58,18 +62,18 @@ def hashes(directory):
 
 def profile_settings(label):
     return {
+        'TEAM121_SYMMETRY': '0' if label == 'legacy_order' else '1',
         'TEAM121_ATTACK': '0' if label == 'no_attack' else '1',
         'TEAM121_INTERCEPT': '0' if label in ('no_attack', 'no_intercept', 'adaptive_no_intercept') else '1',
-        'TEAM121_MULTI_ARM': '0' if label in ('two_arm', 'wide_two_arm') else '1',
+        'TEAM121_MULTI_ARM': '0' if label in ('two_arm', 'wide_two_arm', 'symmetry_two_arm') else '1',
         'TEAM121_ADAPTIVE': '1' if label in ('adaptive', 'adaptive_no_intercept') else '0',
         'TEAM121_BASELINE_SHARE': (
-            '1.0' if label == 'two_arm' else
-            '1.0' if label == 'wide_two_arm' else
-            '0.82' if label == 'multi_lite' else '0.62'),
-        'TEAM121_MAX_DEPARTURES': '14' if label == 'wide_two_arm' else '10',
+            '1.0' if label in ('two_arm', 'wide_two_arm', 'symmetry_two_arm') else
+            '0.82' if label in ('multi_lite', 'symmetry_wide') else '0.62'),
+        'TEAM121_MAX_DEPARTURES': '14' if label in ('wide_two_arm', 'symmetry_wide') else '10',
         'TEAM121_EXTENSION_FRONTS': '4',
         'TEAM121_CONTROL': ('retain' if label in ('retain', 'retain_replan') else
-                            'raid' if label == 'raid' else 'off'),
+                            'raid' if label in ('raid', 'symmetry_raid') else 'off'),
         'TEAM121_REPLAN': '1' if label in ('retain_replan', 'replan') else '0',
     }
 

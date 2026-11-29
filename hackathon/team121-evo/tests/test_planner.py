@@ -10,6 +10,8 @@ sys.path.insert(0, str(ROOT / 'bots' / 'team121_agent'))
 from engine.game import Game
 from engine.maps import generate
 from planner import Planner
+from tactics import TurnGraph
+from strategy import Strategy
 
 
 class PlannerTests(unittest.TestCase):
@@ -127,6 +129,68 @@ class PlannerTests(unittest.TestCase):
         self.assertIsNone(planner._return(
             initial, own, planner._home_field(game.owner), reach,
             preferred, 57, deadline=0))
+
+
+    def test_departure_search_is_180_degree_rotation_equivariant(self):
+        old = {key: os.environ.get(key) for key in
+               ("TEAM121_SYMMETRY", "TEAM121_CONTROL", "TEAM121_MULTI_ARM")}
+        os.environ["TEAM121_SYMMETRY"] = "1"
+        os.environ["TEAM121_CONTROL"] = "off"
+        os.environ["TEAM121_MULTI_ARM"] = "1"
+        try:
+            for seed in (31, 9501, 9502, 9503, 9504):
+                game = Game(generate(seed))
+                graph = TurnGraph(game.map)
+                starts_by_side = []
+                for side in (0, 1):
+                    enemy = 1 - side
+                    start = game.idx(*game.map.calib[side])
+                    enemy_start = game.idx(*game.map.calib[enemy])
+                    heading = 0 if side == 0 else 2
+                    enemy_heading = 0 if enemy == 0 else 2
+                    reach = graph.arrival(enemy_start, enemy_heading)
+                    planner = Planner(game.map, side)
+                    starts = planner._departures(
+                        game, start, heading, reach, time.perf_counter() + 1.0)
+                    starts_by_side.append(starts)
+                rotated = [
+                    (planner.cells - 1 - cell, (direction + 2) % 4,
+                     tuple((move + 2) % 4 for move in route))
+                    for cell, direction, route in starts_by_side[0]
+                ]
+                self.assertEqual(rotated, starts_by_side[1], f"seed={seed}")
+        finally:
+            for key, value in old.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+
+    def test_initial_strategy_action_is_rotation_equivariant(self):
+        old = {key: os.environ.get(key) for key in
+               ("TEAM121_SYMMETRY", "TEAM121_CONTROL", "TEAM121_MULTI_ARM")}
+        os.environ["TEAM121_SYMMETRY"] = "1"
+        os.environ["TEAM121_CONTROL"] = "off"
+        os.environ["TEAM121_MULTI_ARM"] = "1"
+        rotate = {"U": "D", "R": "L", "D": "U", "L": "R"}
+        try:
+            for seed in (31, 9501, 9502):
+                game = Game(generate(seed))
+                scores = [game.score(0), game.score(1)]
+                choices = []
+                for side in (0, 1):
+                    strategy = Strategy(SimpleNamespace(
+                        map=game.map, seat=side, max_turns=game.max_turns))
+                    state = SimpleNamespace(
+                        game=game.copy(), turn=game.turn, score=scores)
+                    choices.append(strategy.act(state))
+                self.assertEqual(rotate[choices[0]], choices[1], f"seed={seed}")
+        finally:
+            for key, value in old.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
 
     def test_expired_deadline_and_one_remaining_turn(self):
         game = Game(self.map)

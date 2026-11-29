@@ -18,6 +18,7 @@ class OpponentRegistryTests(unittest.TestCase):
         init = SimpleNamespace(map=game.map, seat=0, max_turns=600)
         old_attack = os.environ.get('TEAM121_ATTACK')
         old_intercept = os.environ.get('TEAM121_INTERCEPT')
+        old_symmetry = os.environ.get('TEAM121_SYMMETRY')
 
         no_intercept = sweep.load_bot('no_intercept', init)
         self.assertTrue(no_intercept.attack)
@@ -63,6 +64,9 @@ class OpponentRegistryTests(unittest.TestCase):
         self.assertTrue(adaptive_safe.planner.adaptive)
         self.assertFalse(adaptive_safe.intercept)
 
+        self.assertTrue(sweep.profile_settings('evo')['TEAM121_SYMMETRY'] == '1')
+        self.assertEqual(sweep.profile_settings('legacy_order')['TEAM121_SYMMETRY'], '0')
+        self.assertEqual(sweep.profile_settings('symmetry_raid')['TEAM121_CONTROL'], 'raid')
         for label, control, replan in (
                 ('retain', 'retain', False), ('raid', 'raid', False),
                 ('retain_replan', 'retain', True), ('replan', 'off', True),
@@ -72,11 +76,13 @@ class OpponentRegistryTests(unittest.TestCase):
             self.assertEqual(bot.replan_on_change, replan)
         self.assertEqual(os.environ.get('TEAM121_ATTACK'), old_attack)
         self.assertEqual(os.environ.get('TEAM121_INTERCEPT'), old_intercept)
+        self.assertEqual(os.environ.get('TEAM121_SYMMETRY'), old_symmetry)
 
     def test_both_frozen_opponents_are_registered(self):
         self.assertIn('codex_v3', sweep.BOT_DIRS)
         self.assertIn('team121_opt', sweep.BOT_DIRS)
-        for label in ('two_arm', 'wide_two_arm', 'multi_lite'):
+        for label in ('two_arm', 'wide_two_arm', 'multi_lite', 'legacy_order',
+                      'symmetry_raid', 'symmetry_two_arm', 'symmetry_wide'):
             self.assertIn(label, sweep.BOT_DIRS)
         self.assertTrue((sweep.BOT_DIRS['codex_v3'] / 'strategy.py').is_file())
         self.assertTrue((sweep.BOT_DIRS['team121_opt'] / 'strategy.py').is_file())

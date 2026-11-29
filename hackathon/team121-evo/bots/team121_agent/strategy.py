@@ -13,6 +13,7 @@ else:
 class Strategy:
     def __init__(self, init):
         self.side = init.seat
+        self.symmetry = os.environ.get("TEAM121_SYMMETRY", "1") != "0"
         self.board = init.map
         self.graph = TurnGraph(init.map)
         self.planner = Planner(init.map, self.side)
@@ -51,7 +52,13 @@ class Strategy:
             if not allowed:
                 self.plan.clear()
                 return answer
-            allowed.sort(key=lambda d: (g.owner[self.graph.edges[p][d][-1]] != self.side, d != heading))
+            if self.symmetry:
+                allowed.sort(key=lambda d: (
+                    g.owner[self.graph.edges[p][d][-1]] != self.side,
+                    d != heading, (d - heading) % 4))
+            else:
+                allowed.sort(key=lambda d: (
+                    g.owner[self.graph.edges[p][d][-1]] != self.side, d != heading))
             answer = DIRECTIONS[allowed[0]]
             ep = g.idx(enemy.x, enemy.y)
             if enemy.alive and abs(enemy.x - me.x) + abs(enemy.y - me.y) <= 5:
