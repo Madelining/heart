@@ -35,6 +35,9 @@ BOT_DIRS = {**arena.directories(KIT),
             'evo': ROOT / 'bots/team121_agent',
             'no_intercept': ROOT / 'bots/team121_agent',
             'no_attack': ROOT / 'bots/team121_agent',
+            'two_arm': ROOT / 'bots/team121_agent',
+            'wide_two_arm': ROOT / 'bots/team121_agent',
+            'multi_lite': ROOT / 'bots/team121_agent',
             # Frozen previous v3 candidate; never edit this baseline in evo.
             'codex_v3': ROOT.parent / 'team121-v3' / 'baselines' / 'codex-v3' / 'bots' / 'team121_agent',
             # Frozen independent optimized branch.
@@ -47,8 +50,23 @@ def hashes(directory):
             for path in sorted(directory.glob('*.py'))}
 
 
+def profile_settings(label):
+    return {
+        'TEAM121_ATTACK': '0' if label == 'no_attack' else '1',
+        'TEAM121_INTERCEPT': '0' if label in ('no_attack', 'no_intercept') else '1',
+        'TEAM121_MULTI_ARM': '0' if label in ('two_arm', 'wide_two_arm') else '1',
+        'TEAM121_BASELINE_SHARE': (
+            '1.0' if label == 'two_arm' else
+            '1.0' if label == 'wide_two_arm' else
+            '0.82' if label == 'multi_lite' else '0.62'),
+        'TEAM121_MAX_DEPARTURES': '14' if label == 'wide_two_arm' else '10',
+        'TEAM121_EXTENSION_FRONTS': '4',
+    }
+
+
 def identity(labels):
     return {'bots': {name: hashes(BOT_DIRS[name]) for name in labels},
+            'profiles': {name: profile_settings(name) for name in labels},
             'engine': hashes(KIT / 'engine'), 'python': platform.python_version(),
             'runtime': platform.python_compiler(),
             'runner': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
@@ -78,10 +96,7 @@ def load_bot(label, init):
     Since both entrants share a process, scope the environment around each
     constructor so an ablation can never silently alter its opponent.
     """
-    settings = {
-        'TEAM121_ATTACK': '0' if label == 'no_attack' else '1',
-        'TEAM121_INTERCEPT': '0' if label in ('no_attack', 'no_intercept') else '1',
-    }
+    settings = profile_settings(label)
     previous = {key: os.environ.get(key) for key in settings}
     try:
         os.environ.update(settings)

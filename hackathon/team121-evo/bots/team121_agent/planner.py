@@ -5,6 +5,7 @@ waypoints. A distance field routes the return around defects and the proposed
 trail. A bit-parallel exterior flood scores the resulting irregular polygon.
 """
 from collections import deque
+import os
 from time import perf_counter
 
 
@@ -23,6 +24,20 @@ FOURTH_LENGTHS = (4, 8)
 class Planner:
     def __init__(self, board, seat):
         self.side = seat
+        self.multi_arm = os.environ.get("TEAM121_MULTI_ARM", "1") != "0"
+        try:
+            self.baseline_share = float(os.environ.get("TEAM121_BASELINE_SHARE", "0.62"))
+        except ValueError:
+            self.baseline_share = 0.62
+        self.baseline_share = min(1.0, max(0.5, self.baseline_share))
+        try:
+            self.max_departures = max(1, min(24, int(os.environ.get("TEAM121_MAX_DEPARTURES", "10"))))
+        except ValueError:
+            self.max_departures = 10
+        try:
+            self.extension_fronts = max(1, min(10, int(os.environ.get("TEAM121_EXTENSION_FRONTS", "4"))))
+        except ValueError:
+            self.extension_fronts = 4
         self.n = n = board.size
         self.cells = n * n
         self.bits = bits = tuple(1 << k for k in range(self.cells))
@@ -147,7 +162,7 @@ class Planner:
                    for j, d, _, _ in selected):
                 continue
             selected.append((k, direction, facing, transit))
-            if len(selected) == 10:
+            if len(selected) == self.max_departures:
                 break
         starts = []
         for k, direction, facing, transit in selected:
@@ -299,7 +314,7 @@ class Planner:
         # budget and the four highest-ranked launch fronts, so deeper enumeration
         # cannot starve the baseline candidates.
         search_started = perf_counter()
-        extension_start = search_started + (deadline - search_started) * .62
+        extension_start = search_started + (deadline - search_started) * self.baseline_share
         for a, b in LENGTHS:
             if perf_counter() >= extension_start:
                 break
@@ -318,12 +333,17 @@ class Planner:
                         continue
                     consider(elbow, direction ^ 2, transit, tip, extension_start)
 
+        # A two-arm profile can spend the full search budget on the proven
+        # baseline planner. Other profiles use only the configured remainder.
+        if not self.multi_arm:
+            return [DIRECTIONS[d] for d in best_moves]
+
         # Extend promising open contours with a parallel third arm and an
         # optional fourth arm. All return searches share the original deadline.
         for a, b in LENGTHS:
             if perf_counter() >= deadline:
                 break
-            for start, direction, transit in starts[:4]:
+            for start, direction, transit in starts[:self.extension_fronts]:
                 if perf_counter() >= deadline:
                     break
                 first = first_arm(start, direction, a)

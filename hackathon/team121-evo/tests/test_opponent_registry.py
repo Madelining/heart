@@ -35,12 +35,27 @@ class OpponentRegistryTests(unittest.TestCase):
         self.assertFalse(no_attack.attack)
         self.assertFalse(no_attack.intercept)
 
+        two_arm = sweep.load_bot('two_arm', init)
+        self.assertFalse(two_arm.planner.multi_arm)
+        self.assertEqual(two_arm.planner.baseline_share, 1.0)
+        self.assertEqual(two_arm.planner.max_departures, 10)
+
+        wide_two_arm = sweep.load_bot('wide_two_arm', init)
+        self.assertFalse(wide_two_arm.planner.multi_arm)
+        self.assertEqual(wide_two_arm.planner.max_departures, 14)
+
+        multi_lite = sweep.load_bot('multi_lite', init)
+        self.assertTrue(multi_lite.planner.multi_arm)
+        self.assertAlmostEqual(multi_lite.planner.baseline_share, 0.82)
+
         self.assertEqual(os.environ.get('TEAM121_ATTACK'), old_attack)
         self.assertEqual(os.environ.get('TEAM121_INTERCEPT'), old_intercept)
 
     def test_both_frozen_opponents_are_registered(self):
         self.assertIn('codex_v3', sweep.BOT_DIRS)
         self.assertIn('team121_opt', sweep.BOT_DIRS)
+        for label in ('two_arm', 'wide_two_arm', 'multi_lite'):
+            self.assertIn(label, sweep.BOT_DIRS)
         self.assertTrue((sweep.BOT_DIRS['codex_v3'] / 'strategy.py').is_file())
         self.assertTrue((sweep.BOT_DIRS['team121_opt'] / 'strategy.py').is_file())
 
