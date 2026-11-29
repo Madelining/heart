@@ -1,13 +1,40 @@
+import os
 import sys
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import sweep
+from engine.game import Game
+from engine.maps import generate
 
 
 class OpponentRegistryTests(unittest.TestCase):
+    def test_profile_environment_is_scoped_per_bot_instance(self):
+        game = Game(generate(31))
+        init = SimpleNamespace(map=game.map, seat=0, max_turns=600)
+        old_attack = os.environ.get('TEAM121_ATTACK')
+        old_intercept = os.environ.get('TEAM121_INTERCEPT')
+
+        no_intercept = sweep.load_bot('no_intercept', init)
+        self.assertTrue(no_intercept.attack)
+        self.assertFalse(no_intercept.intercept)
+
+        # The frozen v3 opponent must retain its own full attack profile even
+        # when the candidate in the same match uses the no-intercept ablation.
+        codex_v3 = sweep.load_bot('codex_v3', init)
+        self.assertTrue(codex_v3.attack)
+        self.assertTrue(codex_v3.intercept)
+
+        no_attack = sweep.load_bot('no_attack', init)
+        self.assertFalse(no_attack.attack)
+        self.assertFalse(no_attack.intercept)
+
+        self.assertEqual(os.environ.get('TEAM121_ATTACK'), old_attack)
+        self.assertEqual(os.environ.get('TEAM121_INTERCEPT'), old_intercept)
+
     def test_both_frozen_opponents_are_registered(self):
         self.assertIn('codex_v3', sweep.BOT_DIRS)
         self.assertIn('team121_opt', sweep.BOT_DIRS)

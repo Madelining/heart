@@ -25,7 +25,7 @@ KIT = ROOT.parents[1] / 'player-kit'
 sys.path.insert(0, str(OPT / 'tools'))
 sys.path.insert(0, str(KIT))
 import arena
-from official_sweep import summarize, paired_comparison
+from official_sweep import summarize
 from engine.game import Game
 from engine.maps import generate
 from engine.protocol import turn_message
@@ -71,6 +71,29 @@ def load_class(label):
     return arena.load_strategy(folder)
 
 
+def load_bot(label, init):
+    """Instantiate each entrant with its own strategy profile.
+
+    The legacy v3 reads these settings from os.environ during construction.
+    Since both entrants share a process, scope the environment around each
+    constructor so an ablation can never silently alter its opponent.
+    """
+    settings = {
+        'TEAM121_ATTACK': '0' if label == 'no_attack' else '1',
+        'TEAM121_INTERCEPT': '0' if label in ('no_attack', 'no_intercept') else '1',
+    }
+    previous = {key: os.environ.get(key) for key in settings}
+    try:
+        os.environ.update(settings)
+        return load_class(label)(init)
+    finally:
+        for key, value in previous.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+
 def play(subject, opponent, seed, seat, folder):
     labels = [subject, opponent] if seat == 0 else [opponent, subject]
     if 'no_attack' in labels and 'v3' in labels:
@@ -81,10 +104,6 @@ def play(subject, opponent, seed, seat, folder):
         sys.modules['sdk'] = module
     os.environ['ARENA_SEED'] = str(seed)
     os.environ.pop('ARENA_NO_BUDGET', None)
-    attack_off = 'no_attack' in labels
-    intercept_off = attack_off or 'no_intercept' in labels
-    os.environ['TEAM121_ATTACK'] = '0' if attack_off else '1'
-    os.environ['TEAM121_INTERCEPT'] = '0' if intercept_off else '1'
     info = identity(labels)
     if (folder / 'result.json').exists():
         old = json.loads((folder / 'source.json').read_text())
@@ -94,7 +113,7 @@ def play(subject, opponent, seed, seat, folder):
     folder.mkdir(parents=True, exist_ok=True)
     payload = generate(seed)
     game = Game(payload)
-    bots = [load_class(name)(SimpleNamespace(map=game.map, seat=i, max_turns=game.max_turns))
+    bots = [load_bot(name, SimpleNamespace(map=game.map, seat=i, max_turns=game.max_turns))
             for i, name in enumerate(labels)]
     errors = [0, 0]
     history = []
