@@ -193,7 +193,13 @@ def play(subject, opponent, seed, seat, folder):
     (folder / 'source.json').write_text(json.dumps(info, indent=2), encoding='utf8')
     diagnostics = [{'modes': dict(modes[i]), 'fallback_exceptions': getattr(bot, 'faults', None),
                     'internal_deadlines': getattr(bot, 'deadlines', None),
-                    'replans': getattr(bot, 'replans', None)}
+                    'replans': getattr(bot, 'replans', None),
+                    'planner_empty': getattr(bot, 'planner_empty', None),
+                    'remote_frontier_empty': getattr(bot, 'remote_frontier_empty', None),
+                    'local_fallbacks': getattr(bot, 'local_fallbacks', None),
+                    'relocations': getattr(bot, 'relocations', None),
+                    'cycle_hits': getattr(bot, 'cycle_hits', None),
+                    'no_progress_turns': getattr(bot, 'no_progress_turns', None)}
                    for i, bot in enumerate(bots)]
     (folder / 'diagnostics.json').write_text(json.dumps(diagnostics, indent=2), encoding='utf8')
     partial = folder / 'result.tmp'
@@ -240,9 +246,12 @@ def summarize_directory(folder, also=()):
             sides = [g['sides'][who ^ g['seat']] for g in games]
             for key in ['errors', 'timeouts', 'crash', 'connections']:
                 row[f'{name}_{key}'] = sum(side[key] for side in sides)
-            for key in ['fallback_exceptions', 'internal_deadlines']:
+            for key in ['fallback_exceptions', 'internal_deadlines', 'planner_empty',
+                        'remote_frontier_empty', 'local_fallbacks', 'relocations', 'cycle_hits']:
                 values = [side.get(key) for side in sides]
                 row[f'{name}_{key}'] = sum(values) if all(v is not None for v in values) else None
+            values = [side.get('no_progress_turns') for side in sides]
+            row[f'{name}_max_no_progress_turns'] = max(values) if all(v is not None for v in values) else None
             row[f'{name}_timing_censored'] = any(side['censored'] for side in sides)
     with (folder / 'summary.csv').open('w', newline='', encoding='utf8') as out:
         w = csv.DictWriter(out, fieldnames=list(rows[0]))

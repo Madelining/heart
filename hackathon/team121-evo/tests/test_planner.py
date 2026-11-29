@@ -90,6 +90,39 @@ class PlannerTests(unittest.TestCase):
         starts = planner._departures(game, here, 0, [40] * planner.cells, float('inf'))
         self.assertIn((k, 0, (1, 2, 1)), starts)
 
+    def test_return_bfs_recovers_when_greedy_choice_dead_ends(self):
+        game = Game(self.map)
+        planner = Planner(game.map, 0)
+        floor = [k for k, tile in enumerate(game.map.tiles)
+                 if tile != '#' and game.map.base[k] < 0]
+        start, dead, branch, bend, home, ribbon_cell = floor[:6]
+        own = 1 << home
+        empty = (None, None, None, None)
+        edges = [empty for _ in range(planner.cells)]
+
+        def connect(source, direction, target):
+            row = list(edges[source])
+            row[direction] = (target, target, planner.bits[target])
+            edges[source] = tuple(row)
+
+        # Greedy is attracted to the dead-end at direction U. BFS must find
+        # the alternative R -> D -> L route back to owned territory.
+        connect(start, 0, dead)
+        connect(start, 1, branch)
+        connect(branch, 2, bend)
+        connect(bend, 3, home)
+        planner.steps = edges
+        distance = [100] * planner.cells
+        distance[dead] = 0
+        distance[branch] = 10
+        initial = (start, (0,), 1 << ribbon_cell, 100, False)
+        result = planner._return(
+            initial, own, distance, [100] * planner.cells, 0, 8,
+            deadline=time.perf_counter() + 0.5)
+        self.assertIsNotNone(result)
+        self.assertEqual(result[0], (0, 1, 2, 3))
+        self.assertTrue(result[1] & own)
+
     def test_control_value_distinguishes_stolen_and_vulnerable_neutral(self):
         game = Game(self.map)
         planner = Planner(game.map, 0)

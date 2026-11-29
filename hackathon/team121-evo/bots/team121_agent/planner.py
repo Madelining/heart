@@ -294,16 +294,15 @@ class Planner:
                 if mask & ribbon:
                     continue
                 closes = bool(mask & own)
-                # Equal-length returns on opposite sides of an obstacle form
-                # different polygons. Tie-breaking away from the outward arm
-                # keeps them geographically separate.
                 tie_direction = (d - facing) % 4 if self.symmetry else d
                 key = (0 if closes else distance[end]+1, d != preferred,
                        d != facing, -min(20, reach[end]), tie_direction)
                 if best is None or key < best[0]:
                     best = (key, d, first, end, mask, closes)
             if best is None:
-                return None
+                return self._return_bfs(
+                    initial, own, reach, preferred, turn_limit,
+                    min(deadline, perf_counter() + 0.002) if deadline is not None else None)
             _, facing, first, end, mask, closes = best
             actions += (facing,)
             if closes:
@@ -314,6 +313,69 @@ class Planner:
             ribbon |= mask
             eta = min(eta, reach[first], reach[end])
             k = end
+        return self._return_bfs(
+            initial, own, reach, preferred, turn_limit,
+            min(deadline, perf_counter() + 0.002) if deadline is not None else None)
+
+    def _return_bfs(self, initial, own, reach, preferred, turn_limit, deadline=None):
+        """Bounded orientation-aware fallback when the greedy return gets trapped."""
+        start, actions, ribbon, eta, closed = initial
+        if closed:
+            return actions, ribbon, eta
+        if not actions or not ribbon:
+            return None
+        root = (start, actions[-1])
+        queue = deque([root])
+        parents = {root: None}
+        depths = {root: 0}
+        drawn = {root: 0}
+        earliest = {root: eta}
+        max_depth = turn_limit - len(actions)
+        pops = 0
+
+        while queue:
+            state = queue.popleft()
+            p, facing = state
+            depth = depths[state]
+            if depth >= max_depth:
+                continue
+            if pops % 32 == 0 and deadline is not None and perf_counter() >= deadline:
+                return None
+            pops += 1
+            directions = ((facing, (facing + 1) % 4, (facing - 1) % 4)
+                          if self.symmetry else range(4))
+            directions = sorted(directions, key=lambda d: (
+                d != preferred, d != facing,
+                (d - facing) % 4 if self.symmetry else d))
+            for d in directions:
+                step = self.steps[p][d]
+                if step is None or d == (facing ^ 2):
+                    continue
+                first, end, mask = step
+                if mask & (ribbon | drawn[state]):
+                    continue
+                if mask & own:
+                    route = [d]
+                    node = state
+                    while node != root:
+                        previous, command = parents[node]
+                        route.append(command)
+                        node = previous
+                    final_ribbon = ribbon | drawn[state]
+                    final_eta = earliest[state]
+                    if not (self.bits[first] & own):
+                        final_ribbon |= self.bits[first]
+                        final_eta = min(final_eta, reach[first])
+                    return actions + tuple(reversed(route)), final_ribbon, final_eta
+
+                next_state = (end, d)
+                if next_state in parents:
+                    continue
+                parents[next_state] = (state, d)
+                drawn[next_state] = drawn[state] | (mask & ~own)
+                earliest[next_state] = min(earliest[state], reach[first], reach[end])
+                depths[next_state] = depth + 1
+                queue.append(next_state)
         return None
 
     def plan(self, game, reach, deadline, risk=1.0):

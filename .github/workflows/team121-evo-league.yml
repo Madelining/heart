@@ -61,7 +61,7 @@ jobs:
           import csv
           import json
           from pathlib import Path
-          with Path("runs/evo-dual-opponent/summary.csv").open(newline="", encoding="utf-8") as f:
+          with Path("runs/evo-search-tactics-9701/summary.csv").open(newline="", encoding="utf-8") as f:
               for row in csv.DictReader(f):
                   print(
                       f"{row['subject']} vs {row['opponent']}: "
@@ -74,7 +74,7 @@ jobs:
                       f"errors={row.get('our_errors')} timeouts={row.get('our_timeouts')} "
                       f"crashes={row.get('our_crash')}"
                   )
-          paired = json.loads(Path("runs/evo-dual-opponent/paired.json").read_text())
+          paired = json.loads(Path("runs/evo-search-tactics-9701/paired.json").read_text())
           for key, item in paired.items():
               print(
                   f"paired {key}: seeds={item['complete_seeds']} "
