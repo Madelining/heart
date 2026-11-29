@@ -27,7 +27,20 @@ python hackathon/team121-v3/tools/evidence.py --replay
 
 其中 `team121_opt` 是独立对手标签，对应分支 `hackathon/2026-exposure-territory-team121-opt`。当前分支快照位于 `hackathon/team121-opt/bots/team121_agent`；截至 opt 分支提交 `358f5cac94e33e3fd29724a54b1fe42726f46bcf`，六个核心 Python 文件均与该分支逐字节一致。历史兼容标签 `opt` 仍保留。
 
-先单独挑战 opt 分支：
+## 对 opt 的碾压优势验证
+
+不要只看胜率。每次候选策略必须与当前 v3 在**相同地图、相同席位**下配对比较，主指标为平均净胜分，辅助指标为对手平均得分、我方平均得分、最差种子分差与胜率；非法指令、超时、崩溃必须为 0。
+
+先用 12 张新的验证地图比较当前主动进攻版与关闭主动截击版：
+
+```sh
+python hackathon/team121-v3/tools/sweep.py --pairs v3/team121_opt --seeds 9001 9002 9003 9004 9005 9006 9007 9008 9009 9010 9011 9012 --jobs 1 --out runs/crush-active
+python hackathon/team121-v3/tools/sweep.py --pairs no_attack/team121_opt --seeds 9001 9002 9003 9004 9005 9006 9007 9008 9009 9010 9011 9012 --jobs 1 --out runs/crush-no-attack
+```
+
+该批种子与此前 801–812 的成绩集分开。训练消融中关闭主动截击的 8 局结果只能作为假设线索，不能替代这批验证。仓库 GitHub Actions 会在推送后自动执行单测和上述两组配对比赛，并保存逐局记录。
+
+
 
 ```sh
 python hackathon/team121-v3/tools/sweep.py --pairs v3/team121_opt --split holdout --out runs/v3-vs-team121-opt

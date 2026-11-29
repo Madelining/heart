@@ -1,0 +1,82 @@
+name: team121 opt dominance benchmark
+
+on:
+  push:
+    branches:
+      - hackathon/2026-exposure-territory-team121-v3
+    paths:
+      - 'hackathon/team121-v3/**'
+      - 'hackathon/team121-opt/**'
+      - 'player-kit/**'
+      - '.github/workflows/team121-opt-dominance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: team121-opt-dominance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  paired-benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Unit tests
+        run: python -m unittest discover -s hackathon/team121-v3/tests -v
+
+      - name: Current v3 against team121-opt (12 fresh maps, both seats)
+        run: >-
+          python hackathon/team121-v3/tools/sweep.py
+          --pairs v3/team121_opt
+          --seeds 9001 9002 9003 9004 9005 9006 9007 9008 9009 9010 9011 9012
+          --jobs 1
+          --out runs/crush-active
+
+      - name: No-attack candidate against team121-opt (same maps and seats)
+        run: >-
+          python hackathon/team121-v3/tools/sweep.py
+          --pairs no_attack/team121_opt
+          --seeds 9001 9002 9003 9004 9005 9006 9007 9008 9009 9010 9011 9012
+          --jobs 1
+          --out runs/crush-no-attack
+
+      - name: Print paired score comparison
+        run: |
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          for label, path in (
+              ("active", Path("runs/crush-active/summary.csv")),
+              ("no_attack", Path("runs/crush-no-attack/summary.csv")),
+          ):
+              with path.open(newline="", encoding="utf-8") as f:
+                  row = next(csv.DictReader(f))
+              print(
+                  f"{label}: W/D/L={row['wins']}/{row['draws']}/{row['losses']} "
+                  f"win_rate={float(row['win_rate']):.1%} "
+                  f"our={float(row['our_score']):.2f} "
+                  f"opponent={float(row['their_score']):.2f} "
+                  f"margin={float(row['score_diff']):+.2f} "
+                  f"timeouts={row['our_timeouts']} "
+                  f"illegal={row['our_illegal']} crashes={row['our_crash']}"
+              )
+          PY
+
+      - name: Upload raw match evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: team121-opt-dominance-evidence
+          path: runs/
+          if-no-files-found: warn
+          retention-days: 30
